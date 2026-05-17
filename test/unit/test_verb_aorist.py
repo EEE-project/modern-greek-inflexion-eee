@@ -2,6 +2,7 @@ from unittest import TestCase
 
 from modern_greek_inflexion import Verb
 from modern_greek_inflexion.resources import ACTIVE, IND, PASSIVE
+from modern_greek_inflexion_eee.verb import Verb as VerbEEE
 
 
 def aorist_act(v):
@@ -10,6 +11,14 @@ def aorist_act(v):
 
 def aorist_pass(v):
     return Verb(v).create_aorist()[PASSIVE][IND]
+
+
+def aorist_act_eee(v):
+    return VerbEEE(v).create_aorist()[ACTIVE][IND]
+
+
+def aorist_pass_eee(v):
+    return VerbEEE(v).create_aorist()[PASSIVE][IND]
 
 
 class VerbTestAorAct(TestCase):
@@ -156,3 +165,27 @@ class VerbTestAorPass(TestCase):
                     'ter': {'συστάθηκε', 'συνεστάθη'}}}
 
         )
+
+
+class VerbEEEGroup5(TestCase):
+    """Group 5 — Accent/diaeresis errors [issue #10]"""
+
+    def test_koroideuw_aorist_act(self):
+        r = aorist_act_eee('κοροϊδεύω')
+        self.assertIn('κορόιδεψα', r['sg']['pri'])
+        self.assertNotIn('κοροΐδεψα', r['sg']['pri'])
+
+    def test_bebaionw_aorist_act(self):
+        r = aorist_act_eee('βεβαιώνω')
+        self.assertIn('βεβαίωσα', r['sg']['pri'])
+        self.assertNotIn('βεβαΐωσα', r['sg']['pri'])
+
+    def test_gkriniazo_aorist_act(self):
+        r = aorist_act_eee('γκρινιάζω')
+        self.assertIn('γκρίνιαξα', r['sg']['pri'])
+        self.assertNotIn('γκρινίαξα', r['sg']['pri'])
+
+    def test_stenaxwriemai_aorist_pass(self):
+        r = aorist_pass_eee('στεναχωριέμαι')
+        self.assertIn('στεναχωρέθηκα', r['sg']['pri'])
+        self.assertNotIn('στεναχωρήθηκα', r['sg']['pri'])

@@ -2,6 +2,7 @@ from unittest import TestCase
 
 from modern_greek_inflexion import Verb
 from modern_greek_inflexion.resources import PARATATIKOS, ACTIVE, IND, PASSIVE
+from modern_greek_inflexion_eee.verb import Verb as VerbEEE
 
 
 def parat_act(v):
@@ -10,6 +11,10 @@ def parat_act(v):
 
 def parat_pass(v):
     return Verb(v).create_imperfect_forms()[PARATATIKOS][PASSIVE][IND]
+
+
+def parat_act_eee(v):
+    return VerbEEE(v).create_imperfect_forms()[PARATATIKOS][ACTIVE][IND]
 
 
 class VerbTestParatAct(TestCase):
@@ -327,3 +332,17 @@ class VerbTestParPass(TestCase):
              'sg': {'pri': {'καθιστάμην'}, 'sec': {'καθίστασο'}, 'ter': {'καθίστατο'}}}
 
         )
+
+
+class VerbEEEGroup5(TestCase):
+    """Group 5 — Accent/diaeresis errors [issue #10]"""
+
+    def test_koroideuw_parat_act(self):
+        r = parat_act_eee('κοροϊδεύω')
+        self.assertIn('κορόιδευα', r['sg']['pri'])
+        self.assertNotIn('κοροΐδευα', r['sg']['pri'])
+
+    def test_bebaionw_parat_act(self):
+        r = parat_act_eee('βεβαιώνω')
+        self.assertIn('βεβαίωνα', r['sg']['pri'])
+        self.assertNotIn('βεβαΐωνα', r['sg']['pri'])
