@@ -19,6 +19,12 @@ _irregular_aorist_roots = {
     for f in v.split(',')
 }
 
+# Compound verb stems whose 2sg present imperative should keep the penultimate
+# accent (matching the present tense), not shift to antepenultimate.
+_penultimate_imperative_roots = {
+    'αναφέρ', 'καταφέρν', 'ξαναβλέπ', 'ξαναλέ', 'πετυχαίν', 'ξεπλέν', 'περιέχ',
+}
+
 
 def add_alternative_endings(forms: dict,
                             con_alt_name: str,
@@ -209,11 +215,14 @@ def create_all_pers_forms(conjugation_name: str, root: str, active_root: str | N
                         forms[number][person][index] = remove_all_diacritics(form)
 
     elif conjugation_name in [IMPER_ACT_CONT_1, IMPER_ACT_CONT_2C, IMPER_ACT_AOR_A, IMPER_ACT_AOR_B]:
-        imper_2sg = put_accent_on_the_antepenultimate(forms[SG][SEC][0], true_syllabification=False)
-        forms[SG][SEC][0] = imper_2sg
-        form_i_non_syllable = put_accent_on_the_antepenultimate(imper_2sg)
-        if imper_2sg != form_i_non_syllable and form_i_non_syllable in greek_corpus:
-            forms[SG][SEC].append(form_i_non_syllable)
+        if root in _penultimate_imperative_roots:
+            forms[SG][SEC][0] = put_accent_on_the_penultimate(forms[SG][SEC][0])
+        else:
+            imper_2sg = put_accent_on_the_antepenultimate(forms[SG][SEC][0], true_syllabification=False)
+            forms[SG][SEC][0] = imper_2sg
+            form_i_non_syllable = put_accent_on_the_antepenultimate(imper_2sg)
+            if imper_2sg != form_i_non_syllable and form_i_non_syllable in greek_corpus:
+                forms[SG][SEC].append(form_i_non_syllable)
 
         if conjugation_name == IMPER_ACT_AOR_A:
             sec_pl = forms[PL][SEC][0]
