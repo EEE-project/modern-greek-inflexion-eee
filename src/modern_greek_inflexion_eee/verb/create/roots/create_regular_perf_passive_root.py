@@ -65,11 +65,13 @@ def create_regular_perf_passive_root(pres_form: str,
                                     perf_root = root[:-2] + 'στ'
 
             elif root.endswith('αν'):
-                perf_root = (root[:-1] + 'θ')
+                perf_root = root + 'θ'
                 if not passive_subjunctive_exists(perf_root):
-                    perf_root = root[:-2] + 'ηθ'
+                    perf_root = (root[:-1] + 'θ')
                     if not passive_subjunctive_exists(perf_root):
-                        perf_root = root[:-1] + 'στ'
+                        perf_root = root[:-2] + 'ηθ'
+                        if not passive_subjunctive_exists(perf_root):
+                            perf_root = root[:-1] + 'στ'
 
             elif root.endswith('εν'):
                 perf_root = (root[:-1] + 'θ')
@@ -241,7 +243,11 @@ def create_regular_perf_passive_root(pres_form: str,
                     perf_root = root + 'ηθ'
                     multiple_stems = True
 
-        elif pres_conjugation in [CON2D_ACT, CON2F_PASS]:
+        elif pres_conjugation == CON2F_PASS:
+
+            perf_root = root + 'ηθ'
+
+        elif pres_conjugation == CON2D_ACT:
 
             perf_root = root + 'ωθ'
     if perf_root:
