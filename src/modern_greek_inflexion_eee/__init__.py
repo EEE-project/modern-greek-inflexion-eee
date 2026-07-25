@@ -12,4 +12,9 @@ from .noun import Noun
 from .pronoun import Pronoun
 from .numeral import Numeral
 from .verb import Verb
+from .resources.pronouns import (
+    PRONOUN_LEMMAS, PRONOUN_LEMMAS_GENDERED, PRONOUN_LEMMAS_PERSONAL,
+    PRONOUN_LEMMAS_INDECLINABLE,
+)
+from .resources.numerals import quant_adj, quant_noun
 

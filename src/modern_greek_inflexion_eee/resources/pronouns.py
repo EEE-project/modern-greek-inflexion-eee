@@ -1,5 +1,50 @@
 from .variables import *
 
+# Closed set of pronoun lemmas Pronoun(lemma).all() handles correctly,
+# grouped by the shape of dict it returns -- verified empirically against
+# this library's own behavior (Pronoun(lemma).all() for each, checking the
+# actual top-level Number/Gender keys), not derived by reading the dispatch
+# logic in ../pronoun/create_pron_decl.py alone (which routes many of these
+# through shared, pattern-matched branches rather than one-entry-per-lemma).
+# Not exhaustive of Greek's pronoun inventory: productive suffix families
+# (further -δήποτε compounds beyond οποιοσδήποτε/οτιδήποτε, further -ένας/
+# -είς compounds beyond ένας/κανένας/καθένας) are deliberately excluded --
+# they're derivational, not a fixed lexicon, and create_all_pron_forms()
+# handles them generically at call time regardless of whether the specific
+# compound is listed here.
+#
+# "gendered": {Number: {Gender: {Case: forms}}} -- the majority shape,
+# reached via the adjectival-declension branch or an explicit gendered
+# dict (OS/OSTIS/OSPER/TIS/AUTOS_*/OUTOS below). Several entries are
+# sparse (e.g. εαυτός is masc-only, ένας/κανένας/καθένας are singular-only,
+# καθετί-family is neut-singular-only) -- sparseness doesn't change the
+# shape category, only which cells are populated.
+PRONOUN_LEMMAS_GENDERED = {
+    "ούτος", "ος", "οποίος", "πόσος", "όσος", "απατός", "μόνος", "όποιος",
+    "κάμποσος", "εαυτός", "αυτός", "ποιος", "τις", "όστις", "όσπερ",
+    "αμφότεροι", "κάθε", "δείνα", "που", "τάδε", "τάδες", "κάτι", "τι",
+    "ίντα", "ήντα", "είντα", "καθετί", "κατιτίς", "κατιτί", "τίποτα",
+    "τίποτε", "τουθόπερ", "οτιδήποτε", "τίποτες", "αλλήλων", "όπερ", "ό",
+    "κάνα", "ταύτα", "ίδιος", "ένας", "κανένας", "καθένας", "οποιοσδήποτε",
+}
+
+# "personal": {Number: {"nd": {Case: forms}}} -- Case+Number, no Gender axis.
+# Modern Greek's 3rd person pronoun is αυτός itself (see PRONOUN_LEMMAS_GENDERED)
+# -- there is no dedicated 3rd-person entry in this family, matching the
+# historical loss of a standalone 3rd-person personal pronoun (analisys/
+# personal_pronouns.md: αὐτός took over this role from Koine onward).
+PRONOUN_LEMMAS_PERSONAL = {"εγώ", "εσύ"}
+
+# "indeclinable": {"nd": {"nd": {"nd": forms}}} -- fully invariant adverbial
+# pronouns (where/when-type), no Case/Number/Gender axis at all.
+PRONOUN_LEMMAS_INDECLINABLE = {
+    "οπού", "όπου", "πότε", "όποτε", "κάποτε", "ποτέ", "πάντα", "πού",
+    "κάπου", "πουθενά", "παντού",
+}
+
+PRONOUN_LEMMAS = PRONOUN_LEMMAS_GENDERED | PRONOUN_LEMMAS_PERSONAL | PRONOUN_LEMMAS_INDECLINABLE
+
+
 EAUTO = {
     SG: {GEN: {'εαυτού'},
          ACC: {'εαυτόν'}},
