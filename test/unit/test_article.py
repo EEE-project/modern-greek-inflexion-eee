@@ -1,5 +1,5 @@
 from unittest import TestCase
-from modern_greek_inflexion import Article
+from modern_greek_inflexion_eee import Article
 
 
 class ArticleTests(TestCase):

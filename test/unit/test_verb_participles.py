@@ -1,8 +1,8 @@
 from unittest import TestCase
 
 
-from modern_greek_inflexion import Verb
-from modern_greek_inflexion.resources import ACTIVE_AORIST_PARTICIPLE
+from modern_greek_inflexion_eee import Verb
+from modern_greek_inflexion_eee.resources import ACTIVE_AORIST_PARTICIPLE
 
 
 def active_aorist_participle(v):
