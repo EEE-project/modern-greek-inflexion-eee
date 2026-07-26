@@ -1,7 +1,7 @@
 from unittest import TestCase
 
-from modern_greek_inflexion import Numeral
-from modern_greek_inflexion.resources.variables import NOUN
+from modern_greek_inflexion_eee import Numeral
+from modern_greek_inflexion_eee.resources.variables import NOUN
 
 
 class NumeralsNounTest(TestCase):

@@ -276,3 +276,8 @@ pip-selfcheck.json
 venv_prod
 .idea
 .idea/**
+
+# Claude Code / deep-plan artifacts
+CLAUDE.md
+deep_project_session.json
+__marimo__/

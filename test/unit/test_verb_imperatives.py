@@ -1,7 +1,7 @@
 from unittest import TestCase
 
-from modern_greek_inflexion import Verb
-from modern_greek_inflexion.resources.variables import ACTIVE, IMP, PASSIVE, PRESENT
+from modern_greek_inflexion_eee import Verb
+from modern_greek_inflexion_eee.resources.variables import ACTIVE, IMP, PASSIVE, PRESENT
 
 
 def imp_conj_act(v):

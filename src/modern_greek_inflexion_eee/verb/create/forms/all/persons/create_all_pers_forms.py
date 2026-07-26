@@ -9,8 +9,21 @@ from modern_greek_accentuation_eee._helpers import AccentType
 from modern_greek_inflexion_eee.resources import greek_corpus
 from modern_greek_inflexion_eee.resources.typing import personal_forms_type
 from modern_greek_inflexion_eee.resources.variables import *
-from modern_greek_inflexion_eee.resources.verb import conjugations, irregular_imperative_forms
+from modern_greek_inflexion_eee.resources.verb import conjugations, irregular_imperative_forms, irregular_active_aorists
 from modern_greek_inflexion_eee.verb.create.forms.all.persons.create_imp_pass import create_imp_pass
+
+_irregular_aorist_roots = {
+    f.strip()[:-1]
+    for v in irregular_active_aorists.values()
+    if v
+    for f in v.split(',')
+}
+
+# Compound verb stems whose 2sg present imperative should keep the penultimate
+# accent (matching the present tense), not shift to antepenultimate.
+_penultimate_imperative_roots = {
+    'αναφέρ', 'καταφέρν', 'ξαναβλέπ', 'ξαναλέ', 'πετυχαίν', 'ξεπλέν', 'περιέχ',
+}
 
 
 def add_alternative_endings(forms: dict,
@@ -71,7 +84,14 @@ def create_all_pers_forms(conjugation_name: str, root: str, active_root: str | N
                         if not_deaugmented_form in greek_corpus:
                             forms[number][person].append(form)
                     else:
-                        form = put_accent_on_the_antepenultimate(root + ending, true_syllabification=False)
+                        original_form = root + ending
+                        form = put_accent_on_the_antepenultimate(original_form, true_syllabification=False)
+                        if original_form in greek_corpus and original_form != form:
+                            form = original_form
+                        elif root in _irregular_aorist_roots:
+                            true_form = put_accent_on_the_antepenultimate(original_form, true_syllabification=True)
+                            if true_form == original_form:
+                                form = original_form
 
                         forms[number][person].append(form)
 
@@ -195,11 +215,14 @@ def create_all_pers_forms(conjugation_name: str, root: str, active_root: str | N
                         forms[number][person][index] = remove_all_diacritics(form)
 
     elif conjugation_name in [IMPER_ACT_CONT_1, IMPER_ACT_CONT_2C, IMPER_ACT_AOR_A, IMPER_ACT_AOR_B]:
-        imper_2sg = put_accent_on_the_antepenultimate(forms[SG][SEC][0], true_syllabification=False)
-        forms[SG][SEC][0] = imper_2sg
-        form_i_non_syllable = put_accent_on_the_antepenultimate(imper_2sg)
-        if imper_2sg != form_i_non_syllable and form_i_non_syllable in greek_corpus:
-            forms[SG][SEC].append(form_i_non_syllable)
+        if root in _penultimate_imperative_roots:
+            forms[SG][SEC][0] = put_accent_on_the_penultimate(forms[SG][SEC][0])
+        else:
+            imper_2sg = put_accent_on_the_antepenultimate(forms[SG][SEC][0], true_syllabification=False)
+            forms[SG][SEC][0] = imper_2sg
+            form_i_non_syllable = put_accent_on_the_antepenultimate(imper_2sg)
+            if imper_2sg != form_i_non_syllable and form_i_non_syllable in greek_corpus:
+                forms[SG][SEC].append(form_i_non_syllable)
 
         if conjugation_name == IMPER_ACT_AOR_A:
             sec_pl = forms[PL][SEC][0]
