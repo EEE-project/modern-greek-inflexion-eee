@@ -14,10 +14,15 @@ to all the other "conjugation" engines.
 
 ## Installation
 
-Use the package manager [pip](https://pip.pypa.io/en/stable/) to install modern-greek-inflexion.
+Use the package manager [pip](https://pip.pypa.io/en/stable/) to install modern-greek-inflexion-eee.
 
 ```bash
-pip install modern-greek-inflexion
+pip install modern-greek-inflexion-eee
+```
+
+Development version (latest, from Codeberg):
+```bash
+pip install "modern-greek-inflexion-eee @ git+https://codeberg.org/EEE-project/modern-greek-inflexion-eee.git"
 ```
 
 ## Usage
