@@ -1,7 +1,7 @@
 from unittest import TestCase
 
-from modern_greek_inflexion.exceptions import NotInGreekException
-from modern_greek_inflexion import Verb
+from modern_greek_inflexion_eee.exceptions import NotInGreekException
+from modern_greek_inflexion_eee import Verb
 
 
 def basic_verb(v):

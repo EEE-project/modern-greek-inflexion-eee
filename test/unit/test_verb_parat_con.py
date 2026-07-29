@@ -1,7 +1,7 @@
 from unittest import TestCase
 
-from modern_greek_inflexion import Verb
-from modern_greek_inflexion.resources import PARATATIKOS, ACTIVE, IND, PASSIVE
+from modern_greek_inflexion_eee import Verb
+from modern_greek_inflexion_eee.resources import PARATATIKOS, ACTIVE, IND, PASSIVE
 from modern_greek_inflexion_eee.verb import Verb as VerbEEE
 
 

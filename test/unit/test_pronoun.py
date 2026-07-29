@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from modern_greek_inflexion import Pronoun
+from modern_greek_inflexion_eee import Pronoun
 
 
 class PronounTestAll(TestCase):

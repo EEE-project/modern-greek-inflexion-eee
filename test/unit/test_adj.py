@@ -1,7 +1,7 @@
 from unittest import TestCase
 
-from modern_greek_inflexion import Adjective
-from modern_greek_inflexion.exceptions import NotInGreekException, NotLegalAdjectiveException
+from modern_greek_inflexion_eee import Adjective
+from modern_greek_inflexion_eee.exceptions import NotInGreekException, NotLegalAdjectiveException
 
 
 class AdjectiveTests(TestCase):

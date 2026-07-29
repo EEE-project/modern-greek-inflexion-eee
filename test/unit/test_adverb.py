@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from modern_greek_inflexion import Adverb
+from modern_greek_inflexion_eee import Adverb
 
 
 class AdverbTest(TestCase):
