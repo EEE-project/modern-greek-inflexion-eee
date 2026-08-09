@@ -23,6 +23,31 @@ class NounTests(TestCase):
                      'pl': {'nom': {'γυναίκες'}, 'gen': {'γυναικών'}, 'voc': {'γυναίκες'}, 'acc': {'γυναίκες'}}}},
         )
 
+    def test_noun_noima(self):
+        # noun+'ων' ('νοήμων') collides with an unrelated real adjective --
+        # must not be misdetected as pluralia tantum.
+        self.assertDictEqual(
+            Noun('νόημα').all(),
+            {'neut': {'sg': {'nom': {'νόημα'}, 'gen': {'νοήματος'}, 'voc': {'νόημα'}, 'acc': {'νόημα'}},
+                      'pl': {'nom': {'νοήματα'}, 'gen': {'νοημάτων'}, 'voc': {'νοήματα'}, 'acc': {'νοήματα'}}}},
+        )
+
+    def test_noun_pneuma(self):
+        # noun+'ων' ('πνεύμων') collides with the unrelated word for "lung".
+        self.assertDictEqual(
+            Noun('πνεύμα').all(),
+            {'neut': {'sg': {'nom': {'πνεύμα'}, 'gen': {'πνεύματος'}, 'voc': {'πνεύμα'}, 'acc': {'πνεύμα'}},
+                      'pl': {'nom': {'πνεύματα'}, 'gen': {'πνευμάτων'}, 'voc': {'πνεύματα'}, 'acc': {'πνεύματα'}}}},
+        )
+
+    def test_noun_aima(self):
+        # noun+'ων' ('αίμων') collides with the proper name Αίμων (Haemon).
+        self.assertDictEqual(
+            Noun('αίμα').all(),
+            {'neut': {'sg': {'nom': {'αίμα'}, 'gen': {'αίματος'}, 'voc': {'αίμα'}, 'acc': {'αίμα'}},
+                      'pl': {'nom': {'αίματα'}, 'gen': {'αιμάτων'}, 'voc': {'αίματα'}, 'acc': {'αίματα'}}}},
+        )
+
     def test_noun_deka(self):
         self.assertDictEqual(
             Noun('δέκα', gender=NEUT, aklito='aklito').all(),

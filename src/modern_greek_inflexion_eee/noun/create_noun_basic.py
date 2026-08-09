@@ -548,8 +548,12 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
         if (noun[-1] in ['α', 'ά'] and
                 (gender == NEUT_PL or
                  (gen_a not in greek_corpus and plural_form_a not in greek_corpus
-                  and put_accent(noun[:-1] + 'ων', accent) in greek_corpus))):
-            # maybe pluralia tantum
+                  and put_accent(noun[:-1] + 'ων', accent) in greek_corpus
+                  and noun not in noun_grammar_lists[NOT_PLURALIA_TANTUM_MA]))):
+            # maybe pluralia tantum -- unless noun+'ων' collides with an
+            # unrelated real word (e.g. 'νόημα' -> 'νοήμων', an adjective;
+            # 'πνεύμα' -> 'πνεύμων', "lung"), which the corpus lookup above
+            # can't distinguish from a genuine genitive plural.
             noun_temp[NOM_SG] = ''
             noun_temp[NOM_PL] = noun
             noun_temp[GEN_SG] = ''
