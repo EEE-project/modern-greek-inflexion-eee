@@ -245,7 +245,11 @@ def create_regular_perf_passive_root(pres_form: str,
 
         elif pres_conjugation == CON2F_PASS:
 
-            perf_root = root + 'ηθ'
+            perf_root = root + 'ωθ'
+            if not passive_subjunctive_exists(perf_root):
+                # a few compounds (e.g. φιλοξενούμαι, via the ξενούμαι suffix
+                # match) genuinely use -ηθ- instead of the more common -ωθ-
+                perf_root = root + 'ηθ'
 
         elif pres_conjugation == CON2D_ACT:
 

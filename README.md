@@ -39,6 +39,7 @@ Please make sure to update tests as appropriate.
 
 
 ## Change Log
+ * 2.1.4 (EEE) Fixed create_regular_perf_passive_root's CON2F_PASS branch (-ούμαι deponents like ισούμαι, δικαιούμαι, πληρούμαι, αξιούμαι, ...) using the wrong perfect-passive suffix (-ηθ- instead of -ωθ-) for 14 of the 19 verbs in this conjugation class -- verified against the real-text corpus that -ωθ- is the correct suffix for those 14, restored the corpus-checked fallback to -ηθ- for the one known exception (φιλοξενούμαι) that genuinely needs it, matching this file's existing fallback-chain pattern for every other conjugation class.
  * 2.1.3 (EEE) Fixed νόημα/πνεύμα/αίμα being misdetected as pluralia tantum by the noun+'ων' collision heuristic (νοήμων/πνεύμων/Αίμων are unrelated real words that happen to match the pattern) -- added a not_pluralia_tantum_ma exception list for this collision class.
  * 2.1.0 (EEE) Added PRONOUN_LEMMAS/PRONOUN_LEMMAS_GENDERED/PRONOUN_LEMMAS_PERSONAL/PRONOUN_LEMMAS_INDECLINABLE (resources/pronouns.py, re-exported at top level) -- the closed set of pronoun lemmas Pronoun.all() handles correctly, grouped by the shape of dict each returns. Built to let modern-greek-backend-eee wire up pos="pronoun"/"article" dispatch without duplicating this classification itself.
  * 2.0.8 Added stems allowing for free prefixing "uparx".
