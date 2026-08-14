@@ -1,12 +1,36 @@
 from modern_greek_inflexion_eee.adjective.basic.create_basic_adj import create_all_basic_forms
 from .all.create_all_adj import create_all_adj_forms
-from ..exceptions import NotInGreekException
+from ..exceptions import NotInGreekException, NotLegalAdjectiveException
 from modern_greek_inflexion_eee.verb.helpers import merging_all_dictionaries
 from modern_greek_accentuation_eee.accentuation import convert_to_monotonic
 
 from ..resources.typing import adj_basic_forms_type, genders_declensions_type, adj_declension_degree_type
 from ..resources.variables import ADJ, ADVERB, COMP, COMP_ADV, ADV, COMPARATIVE, ADVERB_COMPARATIVE, SUPERL, SUPERL_ADV
 from modern_greek_inflexion_eee.resources import greek_pattern
+
+# Subset of resources.pronouns.PRONOUN_LEMMAS_GENDERED that create_all_basic_forms silently
+# mis-declines instead of rejecting -- NOT the full PRONOUN_LEMMAS(_GENDERED)
+# set. Verified empirically (not guessed): for every one of the 44
+# PRONOUN_LEMMAS_GENDERED words, compared Adjective(w)'s raw pattern-matched
+# nom/sg forms against Pronoun(w).all()'s real nom/sg forms. ~20 words
+# (ίδιος, μόνος, αυτός, τις, κάθε, όσος, όποιος, ...) are genuinely
+# dual-class -- real adjectives AND real pronouns whose adjective-engine
+# output already agrees with the pronoun engine -- and must keep working
+# through this class unchanged; an earlier version of this guard rejected
+# ALL of PRONOUN_LEMMAS and broke those 20 as a regression (caught before
+# shipping: ίδιος/μόνος are live in created_with_eee's ellinika_b chapter_03
+# adjectives.tsv). Only these lemmas actually disagree:
+#   - 18 where Adjective()'s pattern-matched fem/neut is fabricated, e.g.
+#     κανένας -> fem "κανένα"/neut "κανένικο" (real: καμία/καμιά, κανένα).
+#   - 4 (αλλήλων, αμφότεροι, κάνα, ταύτα) where Pronoun() has no nominative
+#     singular at all -- already-inflected forms or inherently plural-only/
+#     reciprocal, so they aren't a valid nom-sg-masc adjective lemma either.
+_PRONOUN_ONLY_LEMMAS = {
+    "ένας", "εαυτός", "καθένας", "καθετί", "κανένας", "κατιτί", "κατιτίς",
+    "οποιοσδήποτε", "οτιδήποτε", "ούτος", "τίποτα", "τίποτε", "τίποτες",
+    "τουθόπερ", "ό", "όπερ", "όσπερ", "όστις",
+    "αλλήλων", "αμφότεροι", "κάνα", "ταύτα",
+}
 
 
 class Adjective:
@@ -28,6 +52,8 @@ class Adjective:
 
         if not greek_pattern.match(adj):
             raise NotInGreekException
+        if adj in _PRONOUN_ONLY_LEMMAS:
+            raise NotLegalAdjectiveException
         if basic_forms:
             self.basic_forms = basic_forms
         else:

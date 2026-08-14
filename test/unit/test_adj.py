@@ -13,6 +13,30 @@ class AdjectiveTests(TestCase):
     def test_pammegethhs(self):
         self.assertRaises(NotLegalAdjectiveException, Adjective, 'ζούδιαρηδης')
 
+    def test_pronoun_lemma_rejected_not_silently_misdeclined(self):
+        """κανένας structurally resembles the -ας/PENULTIMATE-accent
+        adjective pattern (e.g. active aorist participles) closely enough
+        that create_all_basic_forms accepted it without error before this
+        guard existed, silently generating a fabricated neuter (κανένικο)
+        and a feminine that was actually the masculine nominative form
+        bleeding into the wrong slot -- neither is a real Greek word.
+        Pronoun('κανένας').all() already declines it correctly; Adjective
+        must refuse rather than guess. See _PRONOUN_ONLY_LEMMAS."""
+        self.assertRaises(NotLegalAdjectiveException, Adjective, 'κανένας')
+        self.assertRaises(NotLegalAdjectiveException, Adjective, 'τίποτα')
+
+    def test_dual_class_pronoun_adjectives_still_accepted(self):
+        """ίδιος and μόνος are also in PRONOUN_LEMMAS_GENDERED, but unlike
+        κανένας they're genuinely dual-class: create_all_basic_forms's
+        pattern-matched output for them agrees with Pronoun(...).all(),
+        verified empirically word-by-word across the full 44-word set (see
+        _PRONOUN_ONLY_LEMMAS's comment). An earlier, broader guard rejected
+        every PRONOUN_LEMMAS member and would have regressed these two --
+        they're live in created_with_eee's ellinika_b chapter_03
+        adjectives.tsv, tested via the adjective paradigm drill."""
+        Adjective('ίδιος')
+        Adjective('μόνος')
+
     def test_adj_oraios(self):
         self.maxDiff = None
 
