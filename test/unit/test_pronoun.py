@@ -254,6 +254,13 @@ class PronounTestAll(TestCase):
 
         )
 
+    def test_pron_kati(self):
+        self.assertDictEqual(
+            Pronoun('κάτι').all(),
+            {'sg': {'neut': {'acc': {'κάτι'}, 'nom': {'κάτι'}}}}
+
+        )
+
     def test_pron_pou(self):
         self.assertDictEqual(
             Pronoun('που').all(),

@@ -211,7 +211,7 @@ def create_all_pron_forms(bas_forms: str, strong: bool = True) -> genders_declen
             forms = remove_vocatives(forms)
             return merging_all_dictionaries(forms)
 
-        elif masc in ['κάτι', 'τι', 'ίντα', 'ήντα', 'είντα', ]:
+        elif masc in ['τι', 'ίντα', 'ήντα', 'είντα', ]:
             return {SG:
                         {MASC: {NOM: {masc}, ACC: {masc}},
                          FEM: {NOM: {masc}, ACC: {masc}},
@@ -221,7 +221,7 @@ def create_all_pron_forms(bas_forms: str, strong: bool = True) -> genders_declen
                          NEUT: {NOM: {masc}, ACC: {masc}}}}
 
         elif masc in ['καθετί', 'κατιτίς', 'κατιτί', 'τίποτα', 'τίποτε', 'τουθόπερ', 'οτιδήποτε', 'τίποτες', 'ίντα',
-                      'ό,τι']:
+                      'ό,τι', 'κάτι']:
             return {SG: {NEUT: {NOM: {masc}, ACC: {masc}}}}
         elif masc in ['οπού', 'όπου', 'πότε', 'όποτε', 'κάποτε', 'ποτέ', 'πάντα', 'πού', 'κάπου', 'πουθενά', 'παντού']:
             # adv
