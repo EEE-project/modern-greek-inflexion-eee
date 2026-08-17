@@ -43,16 +43,20 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
     noun_temp = {NOM_SG: noun, GEN_SG: '', NOM_PL: '', GENDERS: [], "aklito": aklito}
 
     if not gender:
-        if noun in nouns_masc_fem:
+        if noun.lower() in aklita_gender.keys():
+            # Curated, deliberate overrides -- checked first so they win over
+            # the broader/heuristic checks below (nouns_masc_fem in particular
+            # is corpus-derived and conflates genuinely dual-declining common-
+            # gender nouns with indeclinable loanwords used with either
+            # article, e.g. 'σεφ' -- five aklita_gender words collide with it).
+            gender = aklita_gender[noun.lower()]
+            aklito = True
+        elif noun in nouns_masc_fem:
             gender = MASC_FEM
         elif noun in plur_tant_neut:
             gender = NEUT_PL
         elif noun.endswith('ικα') or noun.endswith('ικά'):
             gender = NEUT_PL
-
-    elif noun.lower() in aklita_gender.keys():
-        gender = aklita_gender[noun.lower()]
-        aklito = True
 
     only_sg = False
 

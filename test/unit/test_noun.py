@@ -1238,6 +1238,43 @@ class NounTests(TestCase):
 
         )
 
+    def test_noun_aklita_gender_autodetected(self):
+        # No gender/aklito passed -- must be picked up from aklita_gender
+        # without the caller already knowing the word is indeclinable.
+        self.assertDictEqual(
+            Noun('σερ').all(),
+            {'masc':
+                 {'pl':
+                      {'voc': {'σερ'}, 'gen': {'σερ'}, 'nom': {'σερ'}, 'acc': {'σερ'}},
+                  'sg':
+                      {'voc': {'σερ'}, 'gen': {'σερ'}, 'nom': {'σερ'}, 'acc': {'σερ'}}}}
+        )
+
+    def test_noun_aklita_gender_wins_over_nouns_masc_fem(self):
+        # 5 of the 13 aklita_gender words also sit in the much larger,
+        # corpus-derived nouns_masc_fem set (foreign job-title loanwords
+        # used with either article but never actually declining, wrongly
+        # swept in with genuinely dual-declining native nouns like
+        # 'δικαστής'). aklita_gender must win: single gender, same
+        # invariant form in every cell, not an incomplete masc+fem split.
+        for word in ('μάνατζερ', 'σεφ', 'ντετέκτιβ', 'ντεντέκτιβ', 'ρεπόρτερ'):
+            with self.subTest(word=word):
+                result = Noun(word).all()
+                self.assertEqual(list(result.keys()), ['masc'])
+                for number in ('sg', 'pl'):
+                    for case in ('nom', 'gen', 'acc', 'voc'):
+                        self.assertEqual(result['masc'][number][case], {word})
+
+    def test_noun_kebap(self):
+        self.assertDictEqual(
+            Noun('κεμπάπ').all(),
+            {'neut':
+                 {'pl':
+                      {'voc': {'κεμπάπ'}, 'gen': {'κεμπάπ'}, 'nom': {'κεμπάπ'}, 'acc': {'κεμπάπ'}},
+                  'sg':
+                      {'voc': {'κεμπάπ'}, 'gen': {'κεμπάπ'}, 'nom': {'κεμπάπ'}, 'acc': {'κεμπάπ'}}}}
+        )
+
     def test_presbus(self):
         self.assertDictEqual(
             Noun('πρέσβυς', gender=MASC).all(),
