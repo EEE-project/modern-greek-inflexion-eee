@@ -1,7 +1,8 @@
 from unittest import TestCase
 
 from modern_greek_inflexion_eee import Noun
-from modern_greek_inflexion_eee.resources.variables import MASC, NEUT, FEM, FEM_SG, NEUT_SG, NEUT_PL, MASC_FEM
+from modern_greek_inflexion_eee.resources.variables import MASC, NEUT, FEM, FEM_SG, NEUT_SG, NEUT_PL, MASC_FEM, \
+    MASC_PL, FEM_PL
 
 
 class NounTests(TestCase):
@@ -747,6 +748,42 @@ class NounTests(TestCase):
             Noun('θυρανοίξια', gender=NEUT_PL).all(),
             {'neut': {
                 'pl': {'voc': {'θυρανοίξια'}, 'acc': {'θυρανοίξια'}, 'gen': {'θυρανοιξιών'}, 'nom': {'θυρανοίξια'}},
+                'sg': {'voc': {''}, 'acc': {''}, 'gen': {''}, 'nom': {''}}}}
+        )
+
+    def test_noun_kanones_masc_pl(self):
+        """REGRESSION: masc -ας/-ες pluralia tantum given by plural form
+        must NOT have its genitive plural stress forced to the ultimate --
+        'kanones' -> gen 'kanonon' (fixed stress, matching the properly
+        lemma-derived Noun('kanonas').all()), not the 'kanonwn' this used
+        to produce by blindly forcing ultimate for every -es ending
+        (confirmed against Wiktionary 2026-08-19)."""
+        self.assertDictEqual(
+            Noun('κανόνες', gender=MASC_PL).all(),
+            {'masc': {
+                'pl': {'voc': {'κανόνες'}, 'acc': {'κανόνες'}, 'gen': {'κανόνων'}, 'nom': {'κανόνες'}},
+                'sg': {'voc': {''}, 'acc': {''}, 'gen': {''}, 'nom': {''}}}}
+        )
+
+    def test_noun_pateres_masc_pl(self):
+        """Same fix, second masc -ας/-ες word (patera/patres/pateron), to
+        confirm the first case wasn't a one-off coincidence."""
+        self.assertDictEqual(
+            Noun('πατέρες', gender=MASC_PL).all(),
+            {'masc': {
+                'pl': {'voc': {'πατέρες'}, 'acc': {'πατέρες'}, 'gen': {'πατέρων'}, 'nom': {'πατέρες'}},
+                'sg': {'voc': {''}, 'acc': {''}, 'gen': {''}, 'nom': {''}}}}
+        )
+
+    def test_noun_ores_fem_pl_still_shifts_to_ultimate(self):
+        """Fem -α/-ες pluralia tantum keeps shifting genitive plural stress
+        to the ultimate (ώρα/ώρες -> ωρών) -- unaffected by the masc fix
+        above, since that only narrows when ultimate gets forced, and fem
+        keeps forcing it every time."""
+        self.assertDictEqual(
+            Noun('ώρες', gender=FEM_PL).all(),
+            {'fem': {
+                'pl': {'voc': {'ώρες'}, 'acc': {'ώρες'}, 'gen': {'ωρών'}, 'nom': {'ώρες'}},
                 'sg': {'voc': {''}, 'acc': {''}, 'gen': {''}, 'nom': {''}}}}
         )
 

@@ -580,7 +580,21 @@ def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[g
 
                     noun_all[gender][PL][GEN] = gen_pl
                 elif nom_pl[-2:] in ['ες', 'ές', 'αι', 'αί']:
-                    gen_pl = put_accent(nom_pl[:-2] + 'ων', ULTIMATE)
+                    gen_pl = nom_pl[:-2] + 'ων'
+                    # Fem -α/-ες nouns of this shape regularly shift stress
+                    # to the ultimate in gen pl (ώρα/ώρες -> ωρών) -- but
+                    # masc -ας/-ες ones with non-ultimate stress usually
+                    # don't (κανόνας/κανόνες -> κανόνων, not "κανονών";
+                    # πατέρας/πατέρες -> πατέρων, not "πατερών" -- both
+                    # confirmed against the properly lemma-derived path for
+                    # the same word, and against Wiktionary). Forcing
+                    # ultimate unconditionally here regressed exactly this
+                    # case for pluralia-tantum-style masc nouns entered
+                    # via their plural form with no known singular (found
+                    # 2026-08-19, chasing eee-project's pluralia-tantum
+                    # noun-checker fix).
+                    if gender != MASC or accent == ULTIMATE:
+                        gen_pl = put_accent(gen_pl, ULTIMATE)
 
                     if accent != ULTIMATE and nom_pl[-4:-2] in ['άδ', 'ήτ']:
                         gen_pl = put_accent(gen_pl, PENULTIMATE)
