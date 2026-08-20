@@ -40,6 +40,17 @@ class Verb:
             raise Exception(f"verb {self.verb} is incorrect, probably doesnt exist in the corpus")
         self.modal = self.basic_forms[MODAL]
 
+    @staticmethod
+    def _restrict_to_modal_singular(forms: dict) -> None:
+        """Strip an assembled personal-forms dict down to 3rd-singular-only,
+        in place, for a verb cited modally (self.basic_forms[MODAL]) --
+        shared by create_aorist and create_imperfect_forms's paratatikos
+        branch, the two tenses built from create_all_past_personal_forms(),
+        which has no per-basic-form access to the verb-level modal fact."""
+        forms[IND].pop(PL, None)
+        forms[IND][SG].pop(PRI, None)
+        forms[IND][SG].pop(SEC, None)
+
     def create_imperfect_forms(self) -> {PRESENT: voice_forms_imp_type, PARATATIKOS: voice_forms_type}:
         """
         This method can be used to create imperfect tenses, that is present tense and paratatiko inflected forms.
@@ -80,6 +91,8 @@ class Verb:
                 paratatikos_active_forms = create_all_past_personal_forms(paratatikos_basic_forms[ACTIVE], self.verb,
                                                                           IMPERF,
                                                                           ACTIVE, active_pres_con_ind)
+                if self.basic_forms[MODAL]:
+                    self._restrict_to_modal_singular(paratatikos_active_forms)
                 paratatikos[ACTIVE] = paratatikos_active_forms
             if PASSIVE in paratatikos_basic_forms:
                 paratatikos_passive_forms = create_all_past_personal_forms(paratatikos_basic_forms[PASSIVE], self.verb,
@@ -138,9 +151,7 @@ class Verb:
 
                 aor_active_forms = create_all_past_personal_forms(aorist_basic_forms[ACTIVE], self.verb, PERF, ACTIVE)
                 if self.basic_forms[MODAL]:
-                    aor_active_forms[IND].pop(PL, None)
-                    aor_active_forms[IND][SG].pop(PRI, None)
-                    aor_active_forms[IND][SG].pop(SEC, None)
+                    self._restrict_to_modal_singular(aor_active_forms)
                 aorist[ACTIVE] = aor_active_forms
             if PASSIVE in aorist_basic_forms:
                 aor_passive_forms = create_all_past_personal_forms(aorist_basic_forms[PASSIVE], self.verb, PERF,

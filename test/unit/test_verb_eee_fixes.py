@@ -62,6 +62,41 @@ class Issue7DeponentVerbs(TestCase):
     def test_filoxenoumai_conjunctive(self):
         self.assertIn('φιλοξενηθώ', conj_passive('φιλοξενούμαι'))
 
+
+class ModalContractedVerbs(TestCase):
+    """Contracted -άω verbs (φυσάω-class) cited modally by their 3rd-singular
+    surface form (φυσάει) previously produced no conjunctive/aorist forms at
+    all -- the modal-citation stem derivation only ever handled the simple,
+    non-contracted -ω class (e.g. βρέχω/βρέχει). See test_verb.py's
+    test_verb_modal_fisaei_contracted_verb_cited_impersonally for the full
+    expected shape; these are additional -άω-class verbs confirming the fix
+    isn't overfit to φυσάει specifically."""
+
+    def test_ponaei_conjunctive(self):
+        self.assertIn('πονέσει', conj_active('πονάει'))
+
+    def test_ponaei_aorist(self):
+        self.assertIn('πόνεσε', aorist_active('πονάει'))
+
+    def test_ksexnaei_conjunctive(self):
+        self.assertIn('ξεχάσει', conj_active('ξεχνάει'))
+
+    def test_ksexnaei_aorist(self):
+        self.assertIn('ξέχασε', aorist_active('ξεχνάει'))
+
+    def test_ponaei_paratatikos_restricted_to_3sg(self):
+        """Separate, pre-existing bug found alongside the above: παρατατικός
+        for a modal verb with 2+ competing basic forms (πονούσε/πόναγε here)
+        depended on Python's set iteration order -- see test_verb.py's
+        test_verb_modal_fisaei_contracted_verb_cited_impersonally for the
+        root cause and fix. Both real forms must appear, restricted to 3sg."""
+        result = VerbEEE('πονάει').all()['paratatikos']
+        self.assertEqual(result, {'active': {'ind': {'sg': {'ter': {'πονούσε', 'πόναγε'}}}}})
+
+    def test_ksexnaei_paratatikos_restricted_to_3sg(self):
+        result = VerbEEE('ξεχνάει').all()['paratatikos']
+        self.assertEqual(result, {'active': {'ind': {'sg': {'ter': {'ξεχνούσε', 'ξέχναγε'}}}}})
+
     def test_filoxenoumai_aorist(self):
         self.assertIn('φιλοξενήθηκα', aorist_passive('φιλοξενούμαι'))
 

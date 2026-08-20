@@ -30,6 +30,42 @@ class VerbTestAll(TestCase):
              'paratatikos': {'active': {'ind': {'sg': {'ter': {'έβρεχε'}}}}}}
         )
 
+    def test_verb_modal_fisaei_contracted_verb_cited_impersonally(self):
+        """φυσάω (a regular, fully-conjugated -άω verb) cited modally by its
+        3rd-singular surface form, the same way βρέχει cites βρέχω -- unlike
+        βρέχω, φυσάω is a contracted verb, and the modal-citation stem
+        derivation didn't originally handle that conjugation class (it
+        silently produced no conjunctive/aorist forms at all, for any
+        person). Present/conjunctive/aorist/paratatikos must all restrict to
+        3rd singular only, the same shape as test_verb_modal_brexei above.
+
+        paratatikos also covers a separate, pre-existing bug found alongside
+        this one (confirmed via git stash to be unrelated): φυσάει has two
+        competing paratatikos basic forms ("φυσούσε", "φύσαγε") that
+        recognize_past_conjugation() classifies into different conjugation
+        classes -- one modal-restricted, one not -- purely from each form's
+        own ending shape. create_paratatikos (verb/__init__.py) previously
+        had no analogous safety net to its create_aorist sibling (which
+        already strips non-3sg entries via self.basic_forms[MODAL] after the
+        fact), so the result depended on Python's per-process set iteration
+        order. Fixed by giving paratatikos the same post-hoc stripping --
+        verified deterministic across 8 PYTHONHASHSEED values."""
+        result = Verb('φυσάει').all()
+        self.assertEqual(result['present'], {'active': {'ind': {'sg': {'ter': {'φυσάει'}}}}})
+        self.assertEqual(result['conjunctive'], {'active': {'ind': {'sg': {'ter': {'φυσήσει', 'φυσήξει'}}}}})
+        self.assertEqual(result['aorist'], {'active': {'ind': {'sg': {'ter': {'φύσησε', 'φύσηξε'}}}}})
+        self.assertEqual(result['paratatikos'], {'active': {'ind': {'sg': {'ter': {'φυσούσε', 'φύσαγε'}}}}})
+
+    def test_verb_fisaw_regular_full_conjugation(self):
+        """The regular (non-modal) φυσάω citation must be completely
+        unaffected by the φυσάει modal-citation fix above -- still the full
+        personal paradigm, not restricted to 3rd singular."""
+        forms = Verb('φυσάω').all()
+        self.assertEqual(
+            set(forms['present']['active']['ind']['sg'].keys()), {'pri', 'sec', 'ter'}
+        )
+        self.assertIn('φυσήσω', forms['conjunctive']['active']['ind']['sg']['pri'])
+
     def test_verb_antipernw(self):
         self.assertDictEqual(
             Verb('αντιπερνώ').all(),

@@ -108,6 +108,22 @@ def recognize_active_non_past_conjugation(not_past_form: str,
         pass
 
     elif not_past_form[-2:] in ['ει', 'εί']:
+        if not_past_form.endswith('άει'):
+            # A contracted -άω verb (e.g. φυσάω) cited modally by its
+            # 3rd-singular surface form (φυσάει) has an accented alpha
+            # immediately before "ει" -- a shape only contracted -άω verbs'
+            # 3rd singular produces (a plain CON1 modal verb like βρέχει or
+            # συμβαίνει always has a consonant there, never "ά"). CON1's
+            # stem derivation doesn't apply to contracted verbs -- recurse
+            # on the reconstructed 1st-person citation so it goes through
+            # the already-correct CON2A_ACT recognition path below. Checking
+            # the corpus alone (stem + 'ω' is a real word) is NOT enough of
+            # a gate here: βρέχ+ω=βρέχω and συμβαίν+ω=συμβαίνω are also
+            # real corpus words despite being genuine CON1 modal verbs, so
+            # the shape check must come first.
+            contracted_citation = not_past_form[:-2] + 'ω'
+            if contracted_citation in greek_corpus:
+                return recognize_active_non_past_conjugation(contracted_citation, aspect=aspect, tense=tense, voice=voice)
         root = not_past_form[:-2]
         conjugation_ind = CON1_ACT_MODAL
         if not_past_form[-2:] == 'εί':

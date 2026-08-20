@@ -1,10 +1,23 @@
 from modern_greek_accentuation_eee.accentuation import is_accented
 from modern_greek_accentuation_eee.syllabify import modern_greek_syllabify
 
-from modern_greek_inflexion_eee.resources import greek_corpus, PASSIVE, CON1_ACT_MODAL, CON2_ACT_MODAL, ACTIVE
+from modern_greek_inflexion_eee.resources import greek_corpus, PASSIVE, CON1_ACT_MODAL, CON2_ACT_MODAL, CON2A_ACT, ACTIVE
 from modern_greek_inflexion_eee.resources.typing import presentConjugationType
 from modern_greek_inflexion_eee.resources.verb import deponens_with_active_perf_forms
 from modern_greek_inflexion_eee.verb.create import create_regular_perf_root
+
+
+def _suffixed_stems(stems: str, plain: str, accented: str) -> str:
+    """Build forms from possibly comma-separated stems, using the accented
+    suffix variant when the plain one leaves the penultimate syllable unaccented."""
+    forms = []
+    for stem in stems.split(','):
+        form = stem + plain
+        syllables = modern_greek_syllabify(form)
+        if len(syllables) > 1 and not is_accented(syllables[-2]):
+            form = stem + accented
+        forms.append(form)
+    return ','.join(forms)
 
 
 def create_basic_conjunctive_forms(pres_form: str,
@@ -43,16 +56,7 @@ def create_basic_conjunctive_forms(pres_form: str,
                                                     pres_conjugation=pres_conjugation, root=root)
 
         if act_root:
-
-            act_perf_forms = []
-            for stem in act_root.split(','):
-                active_perf_form = stem + 'ω'
-                syllables = modern_greek_syllabify(active_perf_form)
-
-                if len(syllables) > 1 and not is_accented(syllables[-2]):
-                    active_perf_form = stem + 'ώ'
-                act_perf_forms.append(active_perf_form)
-            active_perf_form = ','.join(act_perf_forms)
+            active_perf_form = _suffixed_stems(act_root, 'ω', 'ώ')
 
         if not only_active:
 
@@ -117,18 +121,21 @@ def create_basic_conjunctive_forms(pres_form: str,
                 conjunctive_basic_forms = passive_perf_form + '/'
 
     elif modal_act:
-        if pres_conjugation == CON1_ACT_MODAL:
-            act_root = create_regular_perf_root(root + 'ω', voice=ACTIVE, pres_conjugation=pres_conjugation, root=root)
-        elif pres_conjugation == CON2_ACT_MODAL:
-            act_root = create_regular_perf_root(root + 'ώ', voice=ACTIVE, pres_conjugation=pres_conjugation, root=root)
+        # A contracted -άω verb cited modally (e.g. φυσάει, reclassified to
+        # CON2A_ACT by recognize_active_non_past_conjugation's own
+        # contracted-citation recursion) needs its 1st-person -άω citation
+        # reconstructed, the same way CON1/CON2 modal citations reconstruct
+        # theirs (root + suffix below is that reconstructed citation).
+        modal_suffix = {CON1_ACT_MODAL: 'ω', CON2_ACT_MODAL: 'ώ', CON2A_ACT: 'άω'}.get(pres_conjugation)
+        if modal_suffix:
+            act_root = create_regular_perf_root(root + modal_suffix, voice=ACTIVE, pres_conjugation=pres_conjugation, root=root)
 
         if act_root:
-            active_perf_form = act_root + 'ει'
-
-            syllables = modern_greek_syllabify(active_perf_form)
-
-            if len(syllables) > 1 and not is_accented(syllables[-2]):
-                active_perf_form = act_root + 'εί'
+            # act_root can be comma-separated (CON2A_ACT modal verbs, e.g.
+            # φυσάει, genuinely have competing σ/ξ aorist stems -- CON1/CON2
+            # modal verbs have only ever produced a single stem here, so
+            # splitting unconditionally doesn't change their behavior.
+            active_perf_form = _suffixed_stems(act_root, 'ει', 'εί')
 
         conjunctive_basic_forms = active_perf_form + '/'
 
