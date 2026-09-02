@@ -1,6 +1,7 @@
 from modern_greek_accentuation_eee.accentuation import put_accent, where_is_accent
 
 from ..adjective import create_all_adj_forms
+from modern_greek_inflexion_eee.exceptions import NotLegalPronounException
 from modern_greek_inflexion_eee.verb.helpers import merging_all_dictionaries
 from ..resources.pronouns import *
 from ..resources import greek_corpus
@@ -281,7 +282,7 @@ def create_all_pron_forms(bas_forms: str, strong: bool = True) -> genders_declen
                 }}}
             return forms
         else:
-            raise ValueError
+            raise NotLegalPronounException
 
     # remove vocatives
 

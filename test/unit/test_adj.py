@@ -25,6 +25,27 @@ class AdjectiveTests(TestCase):
         self.assertRaises(NotLegalAdjectiveException, Adjective, 'κανένας')
         self.assertRaises(NotLegalAdjectiveException, Adjective, 'τίποτα')
 
+    def test_short_os_shaped_stem_rejected_not_crashed(self):
+        """A 2-character -ός/-ος stem (e.g. the Ancient Greek relative
+        pronoun ὅς/ός, routed through this same 2nd-declension machinery
+        via Pronoun -- see test_pronoun_lemmas_eee.py) has no letter
+        before the ending for create_all_basic_forms's adj[-3] checks to
+        inspect. Previously an uncaught IndexError; now the same
+        "can't decline this" signal every other unhandled shape here
+        uses."""
+        self.assertRaises(NotLegalAdjectiveException, Adjective, 'ός')
+        self.assertRaises(NotLegalAdjectiveException, Adjective, 'ος')
+
+    def test_short_ous_shaped_stem_rejected_not_crashed(self):
+        """Same hazard as test_short_os_shaped_stem_rejected_not_crashed
+        above, one branch over: a 3-character -ούς stem has no letter
+        before the ending for create_all_basic_forms's adj[-4] check to
+        inspect. Previously an uncaught IndexError; now the same
+        "can't decline this" signal every other unhandled shape here
+        uses. (The unaccented -ους branch is a different code path with
+        no such check, so 'ους' alone is not part of this hazard.)"""
+        self.assertRaises(NotLegalAdjectiveException, Adjective, 'ούς')
+
     def test_dual_class_pronoun_adjectives_still_accepted(self):
         """ίδιος and μόνος are also in PRONOUN_LEMMAS_GENDERED, but unlike
         κανένας they're genuinely dual-class: create_all_basic_forms's

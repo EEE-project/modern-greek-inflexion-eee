@@ -19,3 +19,10 @@ class NotLegalVerbException(Exception):
     Exception raised when input is not recognized as a possible verb form
     """
     pass
+
+
+class NotLegalPronounException(Exception):
+    """
+    Exception raised when input is not recognized as a possible pronoun
+    """
+    pass

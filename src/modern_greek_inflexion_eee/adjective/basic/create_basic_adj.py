@@ -53,6 +53,16 @@ def create_all_basic_forms(adj: str, aklito: bool = False) -> adj_basic_forms_ty
     # most basic case -os
 
     if adj[-2:] in ['ός', 'ος']:
+        if len(adj) < 3:
+            # Every branch below this point inspects adj[-3] (the letter
+            # before the -ός/-ος ending) to decide the feminine form --
+            # a 2-character input (e.g. an Ancient Greek short pronoun
+            # like ὅς/ός routed through this same 2nd-declension
+            # machinery) has no such letter, so the heuristic this
+            # branch relies on doesn't apply to it at all. Previously an
+            # uncaught IndexError; now the same "can't decline this"
+            # signal every other unhandled shape in this function uses.
+            raise NotLegalAdjectiveException
         masc = adj
         adj_forms.append(masc)
 
@@ -180,6 +190,13 @@ def create_all_basic_forms(adj: str, aklito: bool = False) -> adj_basic_forms_ty
         neuter = adj[:-1] + 'ν'
 
     elif adj[-3:] == 'ούς':
+        if len(adj) < 4:
+            # Same hazard as the -ός/-ος branch above (adj[-3] there,
+            # adj[-4] here): a 3-character input has no letter before
+            # the -ούς ending for the vowel/ρ check below to inspect.
+            # Previously an uncaught IndexError; now the same "can't
+            # decline this" signal every other unhandled shape uses.
+            raise NotLegalAdjectiveException
         masc = adj
         if adj[-4] in vowels or adj[-4] == 'ρ':
             fem = adj[:-3] + 'ά'
