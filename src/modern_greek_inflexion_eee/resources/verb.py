@@ -17,6 +17,7 @@ conjugations = {
                 PL: {PRI: ['ούμε'], SEC: ['ούτε'], TER: ['ούν']}},
     CON1_ACT_MODAL: {SG: {TER: ['ει']}},
     CON2_ACT_MODAL: {SG: {TER: ['εί']}},
+    CON2A_ACT_MODAL: {SG: {TER: ['άει']}},
 
     CON1_PASS: {SG: {PRI: ['ομαι'], SEC: ['εσαι'], TER: ['εται']},
                 PL: {PRI: ['όμαστε'], SEC: ['εστε', 'όσαστε'], TER: ['ονται']}},

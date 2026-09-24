@@ -1,7 +1,7 @@
 from modern_greek_inflexion_eee.resources.typing import voiceType, personal_forms_type
 from modern_greek_inflexion_eee.verb.helpers import compound_alternative_forms
 from modern_greek_inflexion_eee.resources import ACTIVE, PASSIVE, IND, ROOT, CONJUGATION_IND, CONJUGATION_IMP, \
-    CON1_ACT_MODAL, CON2A_ACT, SG, TER, MODAL
+    CON1_ACT_MODAL, CON2A_ACT_MODAL, SG, TER, MODAL
 from modern_greek_inflexion_eee.verb.create.forms.all.persons.create_all_pers_forms import create_all_pers_forms
 from modern_greek_inflexion_eee.verb.recognize import recognize_active_non_past_conjugation, \
     recognize_passive_present_continuous_conjugation
@@ -45,13 +45,7 @@ def create_all_present_personal_forms(verb: str, voice: voiceType) -> tuple[pers
             con_imp = con[CONJUGATION_IMP]
             forms_imp = create_all_pers_forms(con_imp, root)
 
-            # con_ind == CON2A_ACT alone isn't enough to tell a modally-cited
-            # contracted verb (φυσάει, recognize_active_non_past_conjugation's
-            # own recursion resolves it to the same CON2A_ACT a genuinely
-            # regular "φυσάω" citation gets) from that genuinely regular
-            # citation itself -- check the original input's own "-άει" shape
-            # too, since only the modal citation ends that way.
-            if con_ind == CON1_ACT_MODAL or (con_ind == CON2A_ACT and v.endswith('άει')):
+            if con_ind in [CON1_ACT_MODAL, CON2A_ACT_MODAL]:
                 forms_ind = {SG: {TER: [v]}}
                 forms_imp = None
             if forms_imp == MODAL:

@@ -1,7 +1,8 @@
 from modern_greek_accentuation_eee.accentuation import is_accented
 from modern_greek_accentuation_eee.syllabify import modern_greek_syllabify
 
-from modern_greek_inflexion_eee.resources import greek_corpus, PASSIVE, CON1_ACT_MODAL, CON2_ACT_MODAL, CON2A_ACT, ACTIVE
+from modern_greek_inflexion_eee.resources import greek_corpus, PASSIVE, CON1_ACT_MODAL, CON2_ACT_MODAL, CON2A_ACT_MODAL, \
+    ACTIVE
 from modern_greek_inflexion_eee.resources.typing import presentConjugationType
 from modern_greek_inflexion_eee.resources.verb import deponens_with_active_perf_forms
 from modern_greek_inflexion_eee.verb.create import create_regular_perf_root
@@ -121,17 +122,16 @@ def create_basic_conjunctive_forms(pres_form: str,
                 conjunctive_basic_forms = passive_perf_form + '/'
 
     elif modal_act:
-        # A contracted -άω verb cited modally (e.g. φυσάει, reclassified to
-        # CON2A_ACT by recognize_active_non_past_conjugation's own
-        # contracted-citation recursion) needs its 1st-person -άω citation
+        # A contracted -άω verb cited modally (e.g. φυσάει, recognized as
+        # CON2A_ACT_MODAL) needs its 1st-person -άω citation
         # reconstructed, the same way CON1/CON2 modal citations reconstruct
         # theirs (root + suffix below is that reconstructed citation).
-        modal_suffix = {CON1_ACT_MODAL: 'ω', CON2_ACT_MODAL: 'ώ', CON2A_ACT: 'άω'}.get(pres_conjugation)
+        modal_suffix = {CON1_ACT_MODAL: 'ω', CON2_ACT_MODAL: 'ώ', CON2A_ACT_MODAL: 'άω'}.get(pres_conjugation)
         if modal_suffix:
             act_root = create_regular_perf_root(root + modal_suffix, voice=ACTIVE, pres_conjugation=pres_conjugation, root=root)
 
         if act_root:
-            # act_root can be comma-separated (CON2A_ACT modal verbs, e.g.
+            # act_root can be comma-separated (CON2A_ACT_MODAL verbs, e.g.
             # φυσάει, genuinely have competing σ/ξ aorist stems -- CON1/CON2
             # modal verbs have only ever produced a single stem here, so
             # splitting unconditionally doesn't change their behavior.

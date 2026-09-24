@@ -233,8 +233,8 @@ def create_regular_perf_active_root(pres_form: str,
             # ancient form
             perf_root = root
 
-    elif pres_conjugation in [CON2A_ACT, CON2AK_ACT, CON2B_ACT, CON2A_PASS, CON2B_PASS, CON2C_PASS, CON2_ACT_MODAL] and \
-            not irregular:
+    elif pres_conjugation in [CON2A_ACT, CON2AK_ACT, CON2B_ACT, CON2A_PASS, CON2B_PASS, CON2C_PASS, CON2_ACT_MODAL,
+                              CON2A_ACT_MODAL] and not irregular:
 
         perf_root = root + 'ήσ'
         if root[-2:] in ['χν', 'ρν', 'λν']:

@@ -2,7 +2,9 @@
 from unittest import TestCase
 
 from modern_greek_inflexion_eee.verb import Verb as VerbEEE
-from modern_greek_inflexion_eee.resources.variables import ACTIVE, PASSIVE
+from modern_greek_inflexion_eee.verb.recognize import recognize_active_non_past_conjugation
+from modern_greek_inflexion_eee.resources.variables import ACTIVE, PASSIVE, CONJUGATION_IND, CON2A_ACT, \
+    CON2A_ACT_MODAL, CON2C_ACT
 
 
 def conj_active(verb):
@@ -96,6 +98,15 @@ class ModalContractedVerbs(TestCase):
     def test_ksexnaei_paratatikos_restricted_to_3sg(self):
         result = VerbEEE('ξεχνάει').all()['paratatikos']
         self.assertEqual(result, {'active': {'ind': {'sg': {'ter': {'ξεχνούσε', 'ξέχναγε'}}}}})
+
+    def test_modal_citation_is_con2a_act_modal(self):
+        self.assertEqual(recognize_active_non_past_conjugation('φυσάει')[CONJUGATION_IND], CON2A_ACT_MODAL)
+
+    def test_regular_citation_stays_con2a_act(self):
+        self.assertEqual(recognize_active_non_past_conjugation('φυσάω')[CONJUGATION_IND], CON2A_ACT)
+
+    def test_two_syllable_modal_citation_stays_con2c_act(self):
+        self.assertEqual(recognize_active_non_past_conjugation('πάει')[CONJUGATION_IND], CON2C_ACT)
 
     def test_filoxenoumai_aorist(self):
         self.assertIn('φιλοξενήθηκα', aorist_passive('φιλοξενούμαι'))

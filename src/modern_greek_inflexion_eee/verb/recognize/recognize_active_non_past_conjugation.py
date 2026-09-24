@@ -123,7 +123,12 @@ def recognize_active_non_past_conjugation(not_past_form: str,
             # the shape check must come first.
             contracted_citation = not_past_form[:-2] + 'ω'
             if contracted_citation in greek_corpus:
-                return recognize_active_non_past_conjugation(contracted_citation, aspect=aspect, tense=tense, voice=voice)
+                recognized = recognize_active_non_past_conjugation(contracted_citation, aspect=aspect, tense=tense,
+                                                                   voice=voice)
+                # keep the modal citation distinguishable from a genuinely regular -άω one
+                if recognized[CONJUGATION_IND] == CON2A_ACT:
+                    recognized[CONJUGATION_IND] = CON2A_ACT_MODAL
+                return recognized
         root = not_past_form[:-2]
         conjugation_ind = CON1_ACT_MODAL
         if not_past_form[-2:] == 'εί':
