@@ -116,3 +116,13 @@ class ModalContractedVerbs(TestCase):
 
     def test_aisthanomai_aorist(self):
         self.assertIn('αισθάνθηκα', aorist_passive('αισθάνομαι'))
+
+
+class EmptyImperativeCell(TestCase):
+    def test_no_empty_string_in_passive_imperative_2sg(self):
+        cell = VerbEEE('συμβουλεύομαι').all()['conjunctive']['passive']['imp']['sg']['sec']
+        self.assertEqual(cell, {'συμβουλέψου'})
+
+    def test_lone_empty_string_stays_as_no_form_marker(self):
+        cell = VerbEEE('αίρομαι').all()['conjunctive']['passive']['imp']['sg']['sec']
+        self.assertEqual(cell, {''})

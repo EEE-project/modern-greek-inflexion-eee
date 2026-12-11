@@ -228,6 +228,9 @@ def compound_alternative_forms(forms: None | dict, sec_pos: str, forms_ind_or_co
             for person in forms[pos][number]:
                 old = forms[pos][number][person]
                 new = set(old)
+                # '' marks a missing form; it stays only when no real form was merged in
+                if len(new) > 1:
+                    new.discard('')
                 forms[pos][number][person] = new
 
     return forms
