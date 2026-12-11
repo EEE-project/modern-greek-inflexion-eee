@@ -116,3 +116,16 @@ class ModalContractedVerbs(TestCase):
 
     def test_aisthanomai_aorist(self):
         self.assertIn('αισθάνθηκα', aorist_passive('αισθάνομαι'))
+
+
+class IrregularTablesWithNoneEntries(TestCase):
+    """Verbs whose irregular-root tables held None returned no aorist: the lookup returned before the rules ran."""
+
+    def test_axizo_aorist(self):
+        self.assertIn('άξισα', aorist_active('αξίζω'))
+
+    def test_chrostao_aorist(self):
+        self.assertIn('χρώστησα', aorist_active('χρωστάω'))
+
+    def test_efthynomai_aorist(self):
+        self.assertIn('ευθύνθηκα', aorist_passive('ευθύνομαι'))

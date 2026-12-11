@@ -1719,6 +1719,7 @@ class VerbTestBasic(TestCase):
             {'present': {'passive': {'ευθύνομαι'}},
              'paratatikos': {'passive': {'ευθυνόμουν'}},
              'pres_conjugation': 'con1_pass',
+             'conjunctive': {'passive': {'ευθυνθώ'}}, 'aorist': {'passive': {'ευθύνθηκα'}},
 
              'modal': False},
 
