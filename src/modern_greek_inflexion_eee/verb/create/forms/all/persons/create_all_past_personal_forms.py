@@ -31,8 +31,6 @@ def create_all_past_personal_forms(past_basic_form: set[str],
     sec_pos = IND
     forms = {}
 
-    simple_aor = True
-
     for v in past_basic_form:
 
         v = v.strip()
@@ -40,10 +38,10 @@ def create_all_past_personal_forms(past_basic_form: set[str],
         data = recognize_past_conjugation(v, pres_form, aspect=aspect, voice=voice, pres_con=pres_con)
 
         conjugation = data[CONJUGATION_IND]
-        if conjugation in [PARAT2_ACT, EIMAI_PARATATIKOS] \
-                or (voice == PASSIVE and aspect == IMPERF) \
-                or where_is_accent(data[ROOT]) == ULTIMATE:
-            simple_aor = False
+        # one flag per form, so that the set order cannot change the result
+        simple_aor = not (conjugation in [PARAT2_ACT, EIMAI_PARATATIKOS]
+                          or (voice == PASSIVE and aspect == IMPERF)
+                          or where_is_accent(data[ROOT]) == ULTIMATE)
         stem = data[ROOT]
         deaugmented_stem = create_stem_from_augmented_past(v, pres_form)
 

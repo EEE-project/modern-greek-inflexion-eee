@@ -13,7 +13,7 @@ sys.path.insert(-1,'../../src')
 project = 'Modern Greek Inflexion'
 copyright = '2024 Krzysztof Hilman, 2026 Oleg Sadov'
 author = 'Krzysztof Hilman, Oleg Sadov'
-release = '2.2.1'
+release = '2.2.2'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

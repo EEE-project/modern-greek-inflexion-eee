@@ -1,7 +1,7 @@
 from modern_greek_inflexion_eee.resources.typing import voiceType, personal_forms_type
 from modern_greek_inflexion_eee.verb.helpers import compound_alternative_forms
 from modern_greek_inflexion_eee.resources import ACTIVE, PASSIVE, IND, ROOT, CONJUGATION_IND, CONJUGATION_IMP, \
-    CON1_ACT_MODAL, CON2A_ACT_MODAL, SG, TER, MODAL
+    CON1_ACT_MODAL, CON2A_ACT_MODAL, SG, TER, MODAL, CON2A_PASS, CON2AK_PASS, CON2B_PASS, CON2C_PASS, CON2F_PASS
 from modern_greek_inflexion_eee.verb.create.forms.all.persons.create_all_pers_forms import create_all_pers_forms
 from modern_greek_inflexion_eee.verb.recognize import recognize_active_non_past_conjugation, \
     recognize_passive_present_continuous_conjugation
@@ -29,8 +29,9 @@ def create_all_present_personal_forms(verb: str, voice: voiceType) -> tuple[pers
     sec_pos = IND
     forms = None
     con_ind = None
+    con_inds = set()
 
-    for v in verb:
+    for v in sorted(verb):
 
         if act_verbs:
             voice = ACTIVE
@@ -69,4 +70,8 @@ def create_all_present_personal_forms(verb: str, voice: voiceType) -> tuple[pers
             raise ValueError
 
         forms = compound_alternative_forms(forms, sec_pos, forms_ind, forms_imp)
+        con_inds.add(con_ind)
+    # alternatives can carry different conjugations: a fixed order picks one (-ώμαι first gives λυπώ the learned λυπάτο)
+    order = (CON2C_PASS, CON2AK_PASS, CON2B_PASS, CON2A_PASS, CON2F_PASS)
+    con_ind = next((c for c in order if c in con_inds), con_ind)
     return forms, con_ind

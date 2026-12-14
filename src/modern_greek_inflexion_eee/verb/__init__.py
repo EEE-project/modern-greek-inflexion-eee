@@ -9,6 +9,7 @@ from modern_greek_accentuation_eee.accentuation import convert_to_monotonic
 from ..resources.typing import basic_forms_type, voice_forms_imp_type, voice_forms_type, participles_type, \
     genders_declensions_type
 from ..resources.variables import *
+from ..resources.verb import prefixed_passive_imperatives, listed_passive_imperfect_forms
 from modern_greek_inflexion_eee.resources import greek_pattern
 from modern_greek_inflexion_eee.exceptions import NotInGreekException
 
@@ -51,6 +52,11 @@ class Verb:
         forms[IND][SG].pop(PRI, None)
         forms[IND][SG].pop(SEC, None)
 
+    def _set_prefixed_passive_imperatives(self, forms: dict, tense: str) -> None:
+        """Set the passive imperative cells that resources/verb.py lists for this verb and tense."""
+        for number, cell in prefixed_passive_imperatives.get((self.verb, tense), {}).items():
+            forms[PASSIVE][IMP][number][SEC] = set(cell)
+
     def create_imperfect_forms(self) -> {PRESENT: voice_forms_imp_type, PARATATIKOS: voice_forms_type}:
         """
         This method can be used to create imperfect tenses, that is present tense and paratatiko inflected forms.
@@ -80,6 +86,7 @@ class Verb:
             if ACTIVE not in present_basic_forms:
                 deponens = True
         result[PRESENT] = present
+        self._set_prefixed_passive_imperatives(present, PRESENT)
 
         if PARATATIKOS in self.basic_forms:
 
@@ -97,6 +104,8 @@ class Verb:
             if PASSIVE in paratatikos_basic_forms:
                 paratatikos_passive_forms = create_all_past_personal_forms(paratatikos_basic_forms[PASSIVE], self.verb,
                                                                            IMPERF, PASSIVE, passive_pres_con_ind)
+                for (number, person), cell in listed_passive_imperfect_forms.get(self.verb, {}).items():
+                    paratatikos_passive_forms[IND][number][person] |= cell
                 paratatikos[PASSIVE] = paratatikos_passive_forms
             result[PARATATIKOS] = paratatikos
 
@@ -132,6 +141,7 @@ class Verb:
                     del con_passive_forms[IMP]
                 conjunctive[PASSIVE] = con_passive_forms
 
+            self._set_prefixed_passive_imperatives(conjunctive, CONJUNCTIVE)
             return conjunctive
         else:
             return {}

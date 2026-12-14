@@ -4,7 +4,11 @@ from unittest import TestCase
 from modern_greek_inflexion_eee.verb import Verb as VerbEEE
 from modern_greek_inflexion_eee.verb.recognize import recognize_active_non_past_conjugation
 from modern_greek_inflexion_eee.resources.variables import ACTIVE, PASSIVE, CONJUGATION_IND, CON2A_ACT, \
-    CON2A_ACT_MODAL, CON2C_ACT
+    CON2A_ACT_MODAL, CON2C_ACT, PRESENT, PARATATIKOS, IMPERF, IND, SG, PL
+from modern_greek_inflexion_eee.verb.create.forms.all.persons.create_all_past_personal_forms import \
+    create_all_past_personal_forms
+from modern_greek_inflexion_eee.verb.create.forms.all.persons.create_all_present_personal_forms import \
+    create_all_present_personal_forms
 
 
 def conj_active(verb):
@@ -123,6 +127,77 @@ class EmptyImperativeCell(TestCase):
         cell = VerbEEE('συμβουλεύομαι').all()['conjunctive']['passive']['imp']['sg']['sec']
         self.assertEqual(cell, {'συμβουλέψου'})
 
-    def test_lone_empty_string_stays_as_no_form_marker(self):
+    def test_lone_empty_string_becomes_empty_set(self):
         cell = VerbEEE('αίρομαι').all()['conjunctive']['passive']['imp']['sg']['sec']
-        self.assertEqual(cell, {''})
+        self.assertEqual(cell, set())
+
+
+class ImperfectDoesNotDependOnSetOrder(TestCase):
+    """The imperfect must not depend on the order of a set, which changes with the hash seed."""
+
+    PASSIVE_VERBS = ['αναθυμώ', 'καταλυπώ', 'λυπώ', 'μισώ', 'τριτεγγυώ', 'αλληλεξαρτώμαι',
+                     'αναρριχώμαι', 'αποκοιμιέμαι', 'αποκοιμώμαι', 'απορροφώμαι', 'μισιέμαι', 'υπερπηδώμαι']
+
+    def test_present_alternatives_in_any_order_give_one_conjugation(self):
+        # αναθέτω: neither of its two codes is in the fixed order, so only the sorted loop keeps it stable
+        for word in [*self.PASSIVE_VERBS, 'αναθέτω']:
+            alternatives = sorted(VerbEEE(word).basic_forms[PRESENT][PASSIVE])
+            self.assertEqual(create_all_present_personal_forms(alternatives, PASSIVE)[1],
+                             create_all_present_personal_forms(alternatives[::-1], PASSIVE)[1], word)
+
+    def test_past_forms_in_any_order_give_one_paradigm(self):
+        past = sorted(VerbEEE('γδάρω').basic_forms[PARATATIKOS][ACTIVE])
+        first = create_all_past_personal_forms(past, 'γδάρω', IMPERF, ACTIVE)
+        self.assertEqual(first, create_all_past_personal_forms(past[::-1], 'γδάρω', IMPERF, ACTIVE))
+        self.assertTrue(all(form.startswith('γδ') for form in first[IND][PL]['pri']), first[IND][PL]['pri'])
+
+    def test_passive_imperfect_has_the_basic_imperfect_forms(self):
+        for word in self.PASSIVE_VERBS:
+            verb = VerbEEE(word)
+            basic = set(verb.basic_forms[PARATATIKOS][PASSIVE])
+            got = set(verb.all()[PARATATIKOS][PASSIVE][IND][SG]['pri'])
+            self.assertLessEqual(basic, got, word)
+
+
+class PassiveImperfectForms(TestCase):
+    """λυπώ follows its en.wiktionary table of 2026-12-25, less λυπόντανε (no earlier version gave it)."""
+
+    def cells(self, word):
+        ind = VerbEEE(word).all()[PARATATIKOS][PASSIVE][IND]
+        return [set(ind[number][person]) for number in (SG, PL) for person in ('pri', 'sec', 'ter')]
+
+    def test_lypo_has_the_lypamai_type_imperfect(self):
+        self.assertEqual(self.cells('λυπώ'), [
+            {'λυπόμουν', 'λυπόμουνα'}, {'λυπόσουν', 'λυπόσουνα'}, {'λυπόταν', 'λυπότανε'},
+            {'λυπόμασταν', 'λυπόμαστε', 'λυπούμασταν'}, {'λυπόσασταν', 'λυπόσαστε'},
+            {'λυπούνταν', 'λυπόνταν', 'λυπόντουσαν'}])
+        for word in ('καταλυπώ', 'αναθυμώ'):
+            self.assertEqual(self.cells(word)[0], {word[:-1] + 'όμουν', word[:-1] + 'όμουνα'}, word)
+
+    def test_omai_verbs_keep_the_stress_on_the_ending(self):
+        self.assertEqual(self.cells('αναρριχώμαι'), [
+            {'αναρριχόμουν', 'αναρριχόμουνα'}, {'αναρριχόσουν', 'αναρριχόσουνα'},
+            {'αναρριχόταν', 'αναρριχότανε', 'αναρριχάτο'},
+            {'αναρριχόμασταν', 'αναρριχόμαστε'}, {'αναρριχόσασταν', 'αναρριχόσαστε'},
+            {'αναρριχόνταν', 'αναρριχόντουσαν', 'αναρριχώντο'}])
+        *_, third_plural = self.cells('τριτεγγυώ')
+        self.assertIn('τριτεγγυόνταν', third_plural)
+        self.assertNotIn('τριτεγγύονταν', third_plural)
+
+    def test_forms_of_the_earlier_hash_seeds_stay(self):
+        """An outside source supports each of these forms."""
+        for word in ('αλληλεξαρτώμαι', 'αναρριχώμαι', 'αποκοιμώμαι', 'απορροφώμαι', 'τριτεγγυώ', 'υπερπηδώμαι'):
+            stem = word.removesuffix('ώμαι').removesuffix('ώ')
+            cells = self.cells(word)
+            for cell, ending in ((0, 'όμουνα'), (1, 'όσουνα'), (2, 'ότανε'), (5, 'όντουσαν')):
+                self.assertIn(stem + ending, cells[cell], word)
+        for word in ('μισώ', 'μισιέμαι'):
+            self.assertIn('μισούντο', self.cells(word)[5], word)
+        for word in ('λυπώ', 'καταλυπώ', 'αναθυμώ'):
+            self.assertIn(word[:-1] + 'ούμασταν', self.cells(word)[3], word)
+
+    def test_no_artifact_forms(self):
+        self.assertEqual(self.cells('αποκοιμιέμαι')[0], {'αποκοιμόμουν', 'αποκοιμόμουνα'})
+        for word in ImperfectDoesNotDependOnSetOrder.PASSIVE_VERBS:
+            for cell in self.cells(word):
+                self.assertFalse([f for f in cell if 'οό' in f or f.endswith(('έμην', 'ονταν'))], (word, cell))

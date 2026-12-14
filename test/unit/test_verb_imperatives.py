@@ -140,6 +140,6 @@ class VerbTestImperPass(TestCase):
     def test_briskw(self):
         self.assertDictEqual(
             imp_conj_pass('βρίσκω'),
-            {'pl': {'sec': {'βρεθείτε'}}, 'sg': {'sec': {''}}}
+            {'pl': {'sec': {'βρεθείτε'}}, 'sg': {'sec': set()}}
 
         )

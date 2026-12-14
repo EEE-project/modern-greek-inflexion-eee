@@ -655,6 +655,32 @@ irregular_passive_aorists = {
 
 }
 
+# Prefixed passive imperatives. Provisional: not every cell is checked against an outside source.
+prefixed_passive_imperatives = {
+    ('αυτοεξευτελίζομαι', CONJUNCTIVE): {SG: {'αυτοεξευτελίσου'}, PL: {'αυτοεξευτελιστείτε'}},
+    ('αυτοεξορίζομαι', CONJUNCTIVE): {SG: {'αυτοεξορίσου'}, PL: {'αυτοεξοριστείτε'}},
+    ('αυτοπροσδιορίζομαι', CONJUNCTIVE): {SG: {'αυτοπροσδιορίσου'}, PL: {'αυτοπροσδιοριστείτε'}},
+    ('επαναπροσδιορίζομαι', PRESENT): {PL: {'επαναπροσδιορίζεστε'}},
+    ('επαναπροσδιορίζομαι', CONJUNCTIVE): {SG: {'επαναπροσδιορίσου'}, PL: {'επαναπροσδιοριστείτε'}},
+    ('επαναπροσδιορίζω', PRESENT): {PL: {'επαναπροσδιορίζεστε'}},
+    ('επαναπροσδιορίζω', CONJUNCTIVE): {SG: {'επαναπροσδιορίσου'}, PL: {'επαναπροσδιοριστείτε'}},
+    ('πρωτοανακαλύπτομαι', PRESENT): {PL: {'πρωτοανακαλύπτεστε'}},
+    ('πρωτοανακαλύπτομαι', CONJUNCTIVE): {SG: {'πρωτοανακαλύψου'}, PL: {'πρωτοανακαλυφθείτε', 'πρωτοανακαλυφτείτε'}},
+}
+
+# Extra passive imperfect forms that an outside source supports: {lemma: {(number, person): forms}}.
+listed_passive_imperfect_forms = {
+    **{lemma: {(number, person): {lemma.removesuffix('ώμαι').removesuffix('ώ') + ending}
+              for number, person, ending in ((SG, PRI, 'όμουνα'), (SG, SEC, 'όσουνα'),
+                                             (SG, TER, 'ότανε'), (PL, TER, 'όντουσαν'))}
+       for lemma in ('αλληλεξαρτώμαι', 'αναρριχώμαι', 'αποκοιμώμαι', 'απορροφώμαι', 'τριτεγγυώ', 'υπερπηδώμαι')},
+    'μισώ': {(PL, TER): {'μισούντο'}},
+    'μισιέμαι': {(PL, TER): {'μισούντο'}},
+    'λυπώ': {(PL, PRI): {'λυπούμασταν'}},
+    'καταλυπώ': {(PL, PRI): {'καταλυπούμασταν'}},
+    'αναθυμώ': {(PL, PRI): {'αναθυμούμασταν'}},
+}
+
 irregular_passive_paratatikos = {'ίσταμαι': 'ιστάμην',
                                  'υφίσταμαι': 'υφιστάμην',
                                  'ανίσταμαι': 'ανιστάμην',
