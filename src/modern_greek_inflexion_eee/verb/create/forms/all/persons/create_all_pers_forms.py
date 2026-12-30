@@ -153,8 +153,12 @@ def create_all_pers_forms(conjugation_name: str, root: str, active_root: str | N
         augmented_3_p = [f for f in augmented_3_p if f in greek_corpus]
         forms[PL][TER].extend(augmented_3_p)
     elif conjugation_name == PARAT2A_PASS:
+        if root.endswith('πο'):
+            # χρησιμοποιώ has no spoken form in -ποιόντανε
+            forms[PL][TER].remove(root + 'ιόντανε')
         augmented_3_s = add_augment(root + 'άτο')
-        augmented_3_s = [f for f in augmented_3_s if f in greek_corpus]
+        # κατάρατο is the adjective κατάρατος
+        augmented_3_s = [f for f in augmented_3_s if f in greek_corpus and f.endswith('άτο')]
         forms[SG][TER].extend(augmented_3_s)
         augmented_3_p = add_augment(root + 'ώντο')
         augmented_3_p = [f for f in augmented_3_p if f in greek_corpus]
@@ -192,9 +196,7 @@ def create_all_pers_forms(conjugation_name: str, root: str, active_root: str | N
         if active_root and [ar for ar in active_root if ar[-1] in ['σ', 'ψ', 'ξ']]:
             forms[SG][SEC] = [x + "ου" for x in active_root if x[-1] in ['σ', 'ψ', 'ξ']]
         else:
-            passive_aorist_recreated = create_imp_pass(root)
-
-            forms[SG][SEC][0] = passive_aorist_recreated
+            forms[SG][SEC] = create_imp_pass(root)
 
     elif conjugation_name == CON2E_PASS:
         forms[PL][PRI][0] = put_accent_on_the_antepenultimate(forms[PL][PRI][0])

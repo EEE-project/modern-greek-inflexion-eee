@@ -21,6 +21,23 @@ def _suffixed_stems(stems: str, plain: str, accented: str) -> str:
     return ','.join(forms)
 
 
+def _with_learned_stems(stems: str) -> str:
+    """Add beside each passive stem in -τ the learned stem in -θ, when the word list has that spelling."""
+    found = stems.split(',')
+    for stem in stems.split(','):
+        learned = stem[:-1] + 'θ'
+        # no -φθ- beside a second aorist in -φ (γραφ and γραφτ)
+        if stem.endswith('τ') and stem[:-1] not in found and learned not in found \
+                and (learned + 'ώ' in greek_corpus or learned + 'εί' in greek_corpus):
+            found.append(learned)
+    return ','.join(found)
+
+
+def _has_3rd_singular(stems: str) -> bool:
+    """Whether the word list has the subjunctive 3rd singular, in -εί, of one of *stems*."""
+    return any(stem + 'εί' in greek_corpus for stem in stems.split(','))
+
+
 def create_basic_conjunctive_forms(pres_form: str,
                                    pres_conjugation: presentConjugationType,
                                    root: str,
@@ -62,25 +79,8 @@ def create_basic_conjunctive_forms(pres_form: str,
         if not only_active:
 
             if passive_root:
-
-                if ',' in passive_root:
-                    passive_perf_forms = []
-                    for stem in passive_root.split(','):
-                        passive_perf_form = stem + 'ώ'
-                        passive_perf_forms.append(passive_perf_form)
-                    passive_perf_form = ','.join(passive_perf_forms)
-                else:
-                    passive_perf_form = passive_root + 'ώ'
-
-                    if passive_root[-1] == 'τ' and (
-                            passive_root + 'ώ' in greek_corpus or passive_root + 'εί') \
-                            and (passive_root[:-1] + 'θώ' in greek_corpus or passive_root[:-1] + 'θεί' in greek_corpus):
-                        passive_perf_form = passive_perf_form + ',' + passive_root[:-1] + 'θώ'
-                        passive_root = passive_root + ',' + passive_root[:-1] + 'θ'
-                    elif passive_root[-1] == 'τ' and (
-                            passive_root[:-1] + 'θώ' in greek_corpus or passive_root[:-1] + 'θεί' in greek_corpus):
-                        passive_perf_form = passive_root[:-1] + 'θώ'
-                        passive_root = passive_root[:-1] + 'θ'
+                passive_root = _with_learned_stems(passive_root)
+                passive_perf_form = ','.join(stem + 'ώ' for stem in passive_root.split(','))
 
         conjunctive_basic_forms = active_perf_form + '/' + passive_perf_form
 
@@ -89,30 +89,9 @@ def create_basic_conjunctive_forms(pres_form: str,
         passive_root = create_regular_perf_root(pres_form, voice=PASSIVE, pres_conjugation=pres_conjugation, root=root)
 
         if passive_root:
-            if ',' in passive_root:
-
-                passive_perf_forms = []
-                for stem in passive_root.split(','):
-
-                    passive_perf_form = stem + 'ώ'
-
-                    if is_accented(stem):
-                        passive_perf_form = stem + 'ω'
-
-                    passive_perf_forms.append(passive_perf_form)
-
-                passive_perf_form = ','.join(passive_perf_forms)
-            else:
-                passive_perf_form = passive_root + 'ώ'
-                # check accent
-                if is_accented(passive_root):
-                    passive_perf_form = passive_root + 'ω'
-                if passive_root[-1] == 'τ':
-
-                    if passive_root[:-1] + 'θώ' in greek_corpus or passive_root[:-1] + 'θεί' in greek_corpus:
-                        passive_root = passive_root + ',' + passive_root[:-1] + 'θ'
-
-                        passive_perf_form = passive_perf_form + ',' + passive_perf_form[:-2] + 'θώ'
+            passive_root = _with_learned_stems(passive_root)
+            # an accented stem takes the ending without its own accent
+            passive_perf_form = ','.join(stem + ('ω' if is_accented(stem) else 'ώ') for stem in passive_root.split(','))
 
             conjunctive_basic_forms = '/' + passive_perf_form
 
@@ -144,7 +123,7 @@ def create_basic_conjunctive_forms(pres_form: str,
         if pres_form[-4:] == 'εται':
             perf_root = create_regular_perf_root(root + 'ομαι', PASSIVE,
                                                  pres_conjugation=pres_conjugation, root=root)
-            if perf_root and perf_root + 'εί' not in greek_corpus:
+            if perf_root and not _has_3rd_singular(perf_root):
                 perf_root = create_regular_perf_root(root + 'μαι', PASSIVE,
                                                      pres_conjugation=pres_conjugation, root=root)
         elif pres_form[-5:] == 'είται':
@@ -153,7 +132,7 @@ def create_basic_conjunctive_forms(pres_form: str,
         elif pres_form[-4:] == 'άται':
             perf_root = create_regular_perf_root(root + 'άμαι', PASSIVE,
                                                  pres_conjugation=pres_conjugation, root=root)
-            if perf_root and perf_root + 'εί' not in greek_corpus:
+            if perf_root and not _has_3rd_singular(perf_root):
                 perf_root = create_regular_perf_root(root + 'ώμαι', PASSIVE,
                                                      pres_conjugation=pres_conjugation, root=root)
         elif pres_form[-4:] == 'αται':
@@ -162,9 +141,9 @@ def create_basic_conjunctive_forms(pres_form: str,
         elif pres_form[-3:] == 'ται':
             perf_root = create_regular_perf_root(root + 'μαι', PASSIVE,
                                                  pres_conjugation=pres_conjugation, root=root)
-        passive_root = perf_root
-
         if perf_root:
-            conjunctive_basic_forms = '/' + passive_root + 'εί'
+            perf_root = _with_learned_stems(perf_root)
+            conjunctive_basic_forms = '/' + ','.join(stem + 'εί' for stem in perf_root.split(','))
+        passive_root = perf_root
 
     return conjunctive_basic_forms, perf_root, act_root, passive_root

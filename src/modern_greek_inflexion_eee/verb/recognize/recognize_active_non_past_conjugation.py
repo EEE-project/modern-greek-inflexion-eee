@@ -149,8 +149,8 @@ def recognize_active_non_past_conjugation(not_past_form: str,
             conjugation_imp = IMPER_ACT_AOR_C
         elif conjugation_ind == CON2B_ACT or not_past_form in ['κατέβω', 'ανέβω']:
             conjugation_imp = IMPER_ACT_AOR_D
-        elif not_past_form.endswith('βω'):
-            # compounds with bainw has either
+        elif not_past_form.endswith('βω') and not not_past_form.endswith('λάβω'):
+            # compounds of βαίνω: plural only; the stems of λαμβάνω, in -λάβω, are no compounds of it
             conjugation_imp = IMPER_ACT_CONT_1B
         elif root == '':
             # sometimes there is no simple future form

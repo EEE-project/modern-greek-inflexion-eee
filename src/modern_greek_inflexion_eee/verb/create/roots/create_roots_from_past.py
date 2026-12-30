@@ -1,4 +1,5 @@
 from modern_greek_accentuation_eee.augmentify import deaugment_stem, deaugment_prefixed_form
+from modern_greek_inflexion_eee.verb.create.forms.basic.create_basic_all_forms import detach_prefixes
 
 
 def create_stem_from_augmented_past(past_form: str, pres_form: str) -> str:
@@ -21,7 +22,9 @@ def create_stem_from_augmented_past(past_form: str, pres_form: str) -> str:
         if deaugmented_stem_prefixed:
             deaugmented_stem_prefixed = 'παρα' + deaugmented_stem_prefixed
     else:
-        deaugmented_stem_prefixed = deaugment_prefixed_form(stem)
+        # the augment stands after the inner one of two prefixes
+        outer = ''.join(prefix for (prefix, _), _ in detach_prefixes(pres_form)[:-1])
+        deaugmented_stem_prefixed = outer + deaugment_prefixed_form(stem[len(outer):])
     if deaugmented_stem:
         return deaugmented_stem
     else:

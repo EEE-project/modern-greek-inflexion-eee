@@ -182,7 +182,7 @@ class ProperNounTests(TestCase):
     def test_Ghs(self):
         self.assertDictEqual(
             Noun('Γης', proper_name=True).all(),
-            {'fem': {'pl': {'nom': {'Γαίες'}, 'gen': {'Γαίων'}, 'voc': {'Γαίες'}, 'acc': {'Γαίες'}},
+            {'fem': {'pl': {'nom': {'Γαίες'}, 'gen': {'Γαιών'}, 'voc': {'Γαίες'}, 'acc': {'Γαίες'}},
                      'sg': {'nom': {'Γης'}, 'gen': {'Γης'}, 'voc': {'Γη'}, 'acc': {'Γη'}}}},
             # ic(Noun('Γης', proper_name=True).basic_forms)
         )

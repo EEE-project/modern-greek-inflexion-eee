@@ -2,15 +2,19 @@
 from .create.forms import create_all_present_personal_forms, create_all_subjunctive_personal_forms, \
     create_all_past_personal_forms
 from modern_greek_inflexion_eee.adjective.all.create_all_adj import create_all_adj_forms
-from modern_greek_inflexion_eee.verb.helpers import merging_all_dictionaries, dict_of_dicts_merge
+from modern_greek_inflexion_eee.verb.helpers import merging_all_dictionaries, dict_of_dicts_merge, \
+    update_forms_with_prefix
 
-from modern_greek_inflexion_eee.verb.create.forms.basic.create_basic_all_forms import create_all_basic_forms
+from modern_greek_inflexion_eee.verb.create.forms.all.persons.create_imp_pass import create_regular_imp_pass
+from modern_greek_inflexion_eee.verb.create.forms.basic.create_basic_all_forms import create_all_basic_forms, \
+    detach_prefixes, takes_off_para
 from modern_greek_accentuation_eee.accentuation import convert_to_monotonic
 from ..resources.typing import basic_forms_type, voice_forms_imp_type, voice_forms_type, participles_type, \
     genders_declensions_type
 from ..resources.variables import *
-from ..resources.verb import prefixed_passive_imperatives, listed_passive_imperfect_forms
-from modern_greek_inflexion_eee.resources import greek_pattern
+from ..resources.verb import listed_active_aorist_imperatives, listed_passive_aorist_imperatives, listed_passive_imperfect_forms, \
+    no_passive_imperative, no_regular_passive_imperative
+from modern_greek_inflexion_eee.resources import greek_pattern, greek_corpus
 from modern_greek_inflexion_eee.exceptions import NotInGreekException
 
 
@@ -32,6 +36,7 @@ class Verb:
             raise NotInGreekException
         verb = convert_to_monotonic(verb, one_syllable_rule=False)
         self.verb = verb
+        self.para = para
         if not basic_forms:
             self.basic_forms = create_all_basic_forms(verb, para)
         else:
@@ -45,17 +50,36 @@ class Verb:
     def _restrict_to_modal_singular(forms: dict) -> None:
         """Strip an assembled personal-forms dict down to 3rd-singular-only,
         in place, for a verb cited modally (self.basic_forms[MODAL]) --
-        shared by create_aorist and create_imperfect_forms's paratatikos
-        branch, the two tenses built from create_all_past_personal_forms(),
-        which has no per-basic-form access to the verb-level modal fact."""
+        shared by create_conjunctive, create_aorist and create_imperfect_forms's
+        paratatikos branch: the form builders have no per-basic-form access to
+        the verb-level modal fact."""
         forms[IND].pop(PL, None)
         forms[IND][SG].pop(PRI, None)
         forms[IND][SG].pop(SEC, None)
 
-    def _set_prefixed_passive_imperatives(self, forms: dict, tense: str) -> None:
-        """Set the passive imperative cells that resources/verb.py lists for this verb and tense."""
-        for number, cell in prefixed_passive_imperatives.get((self.verb, tense), {}).items():
-            forms[PASSIVE][IMP][number][SEC] = set(cell)
+    def _active_imperative_from_the_base(self) -> set[str]:
+        """The active aorist imperative, 2nd person sg, of a prefixed verb: that of the verb without the prefix."""
+        if takes_off_para(self.verb, self.para):
+            prefixes, base = ['παρα', 'παρα'], self.verb[4:]
+        elif detached := detach_prefixes(self.verb):
+            prefixes, base = detached[0]
+        else:
+            return set()
+        if base not in greek_corpus:
+            return set()
+        # a base without an active imperative or without its singular gives no form
+        singular = Verb(base).create_conjunctive().get(ACTIVE, {}).get(IMP, {}).get(SG, {})
+        return update_forms_with_prefix(singular, prefixes).get(SEC, set())
+
+    def _passive_imperative_outside_the_corpus(self, perfective_forms: set[str]) -> set[str]:
+        """The passive aorist imperative, 2nd person sg, of a verb whose own form is not in the corpus."""
+        if self.verb.endswith(no_regular_passive_imperative):
+            return set()
+        for (prefix, _), base in detach_prefixes(self.verb)[:1]:
+            singular = Verb(base).create_conjunctive().get(PASSIVE, {}).get(IMP, {}).get(SG, {})
+            # no augment here, so the prefix stays as in the lemma
+            return update_forms_with_prefix(singular, [prefix, prefix]).get(SEC, set())
+        return set().union(*(create_regular_imp_pass(self.verb, form[:-1]) for form in perfective_forms))
 
     def create_imperfect_forms(self) -> {PRESENT: voice_forms_imp_type, PARATATIKOS: voice_forms_type}:
         """
@@ -86,7 +110,6 @@ class Verb:
             if ACTIVE not in present_basic_forms:
                 deponens = True
         result[PRESENT] = present
-        self._set_prefixed_passive_imperatives(present, PRESENT)
 
         if PARATATIKOS in self.basic_forms:
 
@@ -132,16 +155,34 @@ class Verb:
 
                 conjunctive[ACTIVE] = con_active_forms
 
+                imperative = con_active_forms.get(IMP, {})
+                if self.basic_forms[MODAL]:
+                    # an impersonal citation (τρώει) has the 3rd singular only, as in the other tenses
+                    con_active_forms.pop(IMP, None)
+                    self._restrict_to_modal_singular(con_active_forms)
+                elif self.verb in listed_active_aorist_imperatives:
+                    for number, forms in listed_active_aorist_imperatives[self.verb].items():
+                        imperative[number][SEC] = set(forms)
+                elif imperative.get(PL, {}).get(SEC) and not imperative.get(SG, {}).get(SEC):
+                    # the plural of a prefixed verb comes by rule, the singular from the verb without the prefix
+                    singular = self._active_imperative_from_the_base()
+                    if singular:
+                        con_active_forms[IMP] = {SG: {SEC: singular}, PL: imperative[PL]}
+
             if PASSIVE in conjunctive_basic_forms:
 
                 con_passive_forms = create_all_subjunctive_personal_forms(conjunctive_basic_forms[PASSIVE], PASSIVE,
                                                                           active_root_for_imp=active_roots)
 
-                if self.basic_forms[MODAL]:
+                if self.basic_forms[MODAL] or self.verb in no_passive_imperative:
                     del con_passive_forms[IMP]
+                elif self.verb in listed_passive_aorist_imperatives:
+                    con_passive_forms[IMP][SG][SEC] = set(listed_passive_aorist_imperatives[self.verb])
+                elif not con_passive_forms[IMP][SG][SEC]:
+                    con_passive_forms[IMP][SG][SEC] = self._passive_imperative_outside_the_corpus(
+                        conjunctive_basic_forms[PASSIVE])
                 conjunctive[PASSIVE] = con_passive_forms
 
-            self._set_prefixed_passive_imperatives(conjunctive, CONJUNCTIVE)
             return conjunctive
         else:
             return {}

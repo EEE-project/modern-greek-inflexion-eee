@@ -3,7 +3,7 @@ from __future__ import annotations
 from .create_noun_basic import create_all_basic_forms
 from .create_noun_decl import create_all_noun_forms
 from modern_greek_inflexion_eee.verb.helpers import merging_all_dictionaries
-from modern_greek_accentuation_eee.accentuation import convert_to_monotonic
+from .helpers import noun_to_monotonic
 from ..resources.typing import genderType, noun_basic_forms, genders_declensions_type
 
 
@@ -29,10 +29,10 @@ class Noun:
                  aklito: bool | str = False,
                  basic_forms: noun_basic_forms = None):
 
-        self.noun = convert_to_monotonic(noun, one_syllable_rule=False)
+        self.noun = noun_to_monotonic(noun)
         self.proper_name = proper_name
         if not basic_forms:
-            self.basic_forms = create_all_basic_forms(noun, gender=gender, proper_name=proper_name, aklito=aklito)
+            self.basic_forms = create_all_basic_forms(self.noun, gender=gender, proper_name=proper_name, aklito=aklito)
         else:
             self.basic_forms = basic_forms
 

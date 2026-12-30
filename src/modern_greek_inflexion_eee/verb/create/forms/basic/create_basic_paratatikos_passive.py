@@ -8,7 +8,8 @@ from modern_greek_inflexion_eee.resources import CON1_ACT, CON2A_ACT, CON2AK_ACT
     greek_corpus, CON2E_PASS, CON2D_PASS, CON2B_PASS, CON2A_PASS, CON1_PASS, CON2C_PASS, CON2AK_PASS, CON2F_PASS, \
     CONJUGATION_IND
 from modern_greek_inflexion_eee.resources.typing import presentConjugationType
-from modern_greek_inflexion_eee.resources.verb import irregular_passive_paratatikos
+from modern_greek_inflexion_eee.resources.verb import irregular_passive_paratatikos, \
+    listed_passive_imperfect_series
 from modern_greek_inflexion_eee.verb.recognize import recognize_passive_present_continuous_conjugation
 
 
@@ -56,6 +57,12 @@ def create_basic_paratatikos_passive(pres_form: str,
     root = remove_all_diacritics(root)
 
     if not modal:
+        # the imperfect series follows the present: διασπώμαι, διασπόμουν (ΛΚΝ, class 10.8)
+        present_types = {recognize_passive_present_continuous_conjugation(f)[CONJUGATION_IND] for f in pres_pass_form}
+        # only for these types: the corpus also holds πετόμουν of πέτομαι and the adjective κατάρατο
+        omoun = [root + 'όμουν'] if present_types & {CON2AK_PASS, CON2C_PASS, CON2E_PASS} else []
+        amin = [root + 'άμην'] if CON2E_PASS in present_types else []
+
         for pass_form in pres_pass_form:
 
             if pres_form in irregular_passive_paratatikos:
@@ -77,33 +84,30 @@ def create_basic_paratatikos_passive(pres_form: str,
                         pass_par.append(root + 'ιζόμουν')
 
             elif pres_conjugation in [CON2A_ACT, CON2A_PASS]:
-                pass_par.extend([root + 'ιόμουν', root + 'ούμουν', root + 'όμουν'])
+                pass_par.extend([root + 'ιόμουν', root + 'ούμουν', *omoun])
                 pass_par = [f for f in pass_par if passive_paratatikos_exists(f)]
                 if not pass_par:
-                    pass_par.append(root + 'ιόμουν')
+                    pass_par.extend(omoun or [root + 'ιόμουν'])
 
             elif pres_conjugation in [CON2AK_ACT, CON2AK_PASS]:
 
-                pass_par = [root + 'όμουν', root + 'ιόμουν', root + 'άμην']
+                pass_par = [root + 'όμουν', root + 'ιόμουν', *amin]
                 pass_par = [f for f in pass_par if passive_paratatikos_exists(f)]
-                if pres_conjugation == CON2AK_ACT and not pass_par:
-                    pass_par.append(root + 'ιόμουν')
-                elif pres_conjugation == CON2AK_PASS and not pass_par:
+                if not pass_par:
                     pass_par.append(root + 'όμουν')
 
             elif pres_conjugation in [CON2B_ACT, CON2D_ACT, CON2F_PASS, CON2B_PASS]:
                 pass_par = [root + 'ούμουν', root + 'ιόμουν']
                 pass_par = [f for f in pass_par if passive_paratatikos_exists(f)]
                 if not pass_par:
-                    pass_par = [root + 'ούμουν']
+                    pass_par.extend(omoun or [root + 'ούμουν'])
 
                 if pres_conjugation == CON2B_ACT and root[-1] in ['ι', 'υ']:
                     # if passive_paratatikos_exists(root + 'όμουν'):
                     pass_par.append(root + 'όμουν')
 
                 # λυπούμαι beside λυπάμαι is the -άμαι type: its imperfect is λυπόμουν
-                if any(recognize_passive_present_continuous_conjugation(f)[CONJUGATION_IND] == CON2C_PASS
-                       for f in pres_pass_form):
+                if CON2C_PASS in present_types:
                     pass_par = [f.replace('ούμουν', 'όμουν') for f in pass_par]
 
             elif pres_conjugation == CON2D_PASS:
@@ -117,6 +121,8 @@ def create_basic_paratatikos_passive(pres_form: str,
             elif pres_conjugation == CON2E_PASS:
                 pass_par = [root + 'άμην', root + 'όμουν']
                 pass_par = [f for f in pass_par if passive_paratatikos_exists(f)]
+
+        pass_par.extend(listed_passive_imperfect_series[f] for f in pres_pass_form if f in listed_passive_imperfect_series)
 
     else:
         # if modal

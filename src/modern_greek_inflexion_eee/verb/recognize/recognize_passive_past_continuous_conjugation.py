@@ -27,7 +27,10 @@ def recognize_passive_past_continuous_conjugation(pres_form: str,
         root = pass_paratatikos_form[:-5]
         conjugation_ind = PARAT2C_PASS
 
-    elif len(pass_paratatikos_form) >= 7 and 'ιόμουν' in pass_paratatikos_form[-7:]:
+    # the ι of κλειόμουν and αιτιόμουν belongs to the stem of κλείομαι and αιτιώμαι
+    elif len(pass_paratatikos_form) >= 7 and 'ιόμουν' in pass_paratatikos_form[-7:] \
+            and pres_con not in (CON1_ACT, CON1_PASS) \
+            and not (pres_con == CON2AK_PASS and pres_form.endswith(('ιώμαι', 'ιώ'))):
         if pass_paratatikos_form[-1] == 'ν':
             root = pass_paratatikos_form[:-6]
         else:
@@ -49,9 +52,6 @@ def recognize_passive_past_continuous_conjugation(pres_form: str,
         # if koimamai
         if pres_form[-4:] == 'άμαι':
             conjugation_ind = PARAT2C_PASS
-            root = pass_paratatikos_form[:-5]
-        elif pres_form[-4:] == 'έμαι':
-            conjugation_ind = PARAT2D_PASS
             root = pass_paratatikos_form[:-5]
     elif len(pass_paratatikos_form) >= 7 and 'ούμουν' in pass_paratatikos_form[-7:]:
         if pass_paratatikos_form[-6:] == 'ούμουν':

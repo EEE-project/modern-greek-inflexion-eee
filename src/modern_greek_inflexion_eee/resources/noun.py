@@ -38,6 +38,24 @@ irregular_nouns = {'σέβας': {NOM_SG: 'σέβας', NOM_PL: 'σέβη', GEN_
                    'στάχυ': {NOM_SG: 'στάχυ', NOM_PL: 'στάχυα', GEN_SG: 'σταχυού', GENDERS: [NEUT]},
                    'δίχτυ': {NOM_SG: 'δίχτυ', NOM_PL: 'δίχτυα', GEN_SG: 'διχτυού', GENDERS: [NEUT]},
                    'δάκρυ': {NOM_SG: 'δάκρυ', NOM_PL: 'δάκρυα', GEN_SG: 'δακρύου', GENDERS: [NEUT]},
+                   'ύδωρ': {NOM_SG: 'ύδωρ', NOM_PL: 'ύδατα', GEN_SG: 'ύδατος', GENDERS: [NEUT]},
+                   'ήπαρ': {NOM_SG: 'ήπαρ', NOM_PL: 'ήπατα', GEN_SG: 'ήπατος', GENDERS: [NEUT]},
+                   'πυρ': {NOM_SG: 'πυρ', NOM_PL: 'πυρά', GEN_SG: 'πυρός', GENDERS: [NEUT]},
+                   # learned nouns in -αρ and -ορ: without an entry a noun in -ρ is taken for masculine
+                   'δέλεαρ': {NOM_SG: 'δέλεαρ', NOM_PL: 'δελέατα', GEN_SG: 'δελέατος', GENDERS: [NEUT]},
+                   'φρέαρ': {NOM_SG: 'φρέαρ', NOM_PL: 'φρέατα', GEN_SG: 'φρέατος', GENDERS: [NEUT]},
+                   'στέαρ': {NOM_SG: 'στέαρ', NOM_PL: '', GEN_SG: 'στέατος', GENDERS: [NEUT]},
+                   'έαρ': {NOM_SG: 'έαρ', NOM_PL: '', GEN_SG: 'έαρος', GENDERS: [NEUT]},
+                   'νέκταρ': {NOM_SG: 'νέκταρ', NOM_PL: '', GEN_SG: 'νέκταρος', GENDERS: [NEUT]},
+                   'ήτορ': {NOM_SG: 'ήτορ', NOM_PL: '', GEN_SG: 'ήτορος', GENDERS: [NEUT]},
+                   # one-syllable nouns that the rules give the wrong gender or the wrong forms
+                   'χειρ': {NOM_SG: 'χειρ', NOM_PL: 'χείρες', GEN_SG: 'χειρός', GENDERS: [FEM]},
+                   'χθων': {NOM_SG: 'χθων', NOM_PL: 'χθόνες', GEN_SG: 'χθονός', GENDERS: [FEM]},
+                   'παις': {NOM_SG: 'παις', NOM_PL: 'παίδες', GEN_SG: 'παιδός', GENDERS: [MASC]},
+                   'ναυς': {NOM_SG: 'ναυς', NOM_PL: 'νήες', GEN_SG: 'νεώς', GENDERS: [FEM]},
+                   'βους': {NOM_SG: 'βους', NOM_PL: 'βόες', GEN_SG: 'βοός', GENDERS: [MASC, FEM]},
+                   'ρους': {NOM_SG: 'ρους', NOM_PL: '', GEN_SG: 'ρου', GENDERS: [MASC]},
+                   'Γη': {NOM_SG: 'Γη', NOM_PL: '', GEN_SG: 'Γης', GENDERS: [FEM]},
                    'άλως': {NOM_SG: 'άλως', NOM_PL: '', GEN_SG: 'άλω', GENDERS: [FEM]},
                    'πρωί': {NOM_SG: 'πρωί', NOM_PL: 'πρωινά', GEN_SG: 'πρωινού', GENDERS: [NEUT]},
                    'βράχος': {NOM_SG: 'βράχος', NOM_PL: 'βράχοι,βράχια', GEN_SG: 'βράχου', GENDERS: [MASC]},
@@ -52,7 +70,7 @@ irregular_nouns = {'σέβας': {NOM_SG: 'σέβας', NOM_PL: 'σέβη', GEN_
                    'εσπέρας': {NOM_SG: 'εσπέρας', NOM_PL: '', GEN_SG: '', GENDERS: [MASC]},
                    'Γης': {NOM_SG: 'Γης', NOM_PL: 'Γαίες', GEN_SG: 'Γης', GENDERS: [FEM]},
                    'γυνή': {NOM_SG: 'γυνή', NOM_PL: 'γυναίκες', GEN_SG: 'γυναικός', GENDERS: [FEM]},
-                   'Ζευς': {NOM_SG: 'Ζευς', NOM_PL: '', GEN_SG: 'Διός,Δίος', GENDERS: [MASC]},
+                   'Ζευς': {NOM_SG: 'Ζευς', NOM_PL: '', GEN_SG: 'Διός', GENDERS: [MASC]},
                    'μις': {NOM_SG: 'μις', NOM_PL: 'μις', GEN_SG: 'μις', GENDERS: [MASC]},
                    'συς': {NOM_SG: 'συς', NOM_PL: 'σύες', GEN_SG: 'συός', GENDERS: [MASC]},
 
@@ -62,8 +80,11 @@ irregular_gen_sg = {'πατέρας': 'πατρός,πατέρα', 'πατήρ':
 
 irregular_voc_sg = {'πατέρας': 'πάτερ,πατέρα', 'πατήρ': 'πάτερ', 'γυνή': 'γύναι'}
 
+irregular_acc_sg = {'ναυς': 'ναυν', 'βους': 'βουν', 'Ζευς': 'Δία'}
+irregular_gen_pl = {'ναυς': 'νεών', 'γη': 'γαιών', 'γης': 'γαιών', 'Γης': 'Γαιών', 'ους': 'ώτων', 'χρόνος': 'χρόνων,χρονών,χρόνω,χρονώ'}
+
 irregular_3rd_decl_roots = {'απτέρυξ': 'απτέρυγ', 'κύων': 'κυν', 'είρων': 'είρων', 'ινδικτιών': 'ινδικτιών',
                             'πατήρ': 'πατέρ', 'δρυς': 'δρυ', 'ισχύς': 'ισχύ', "οξύ": "οξέ", 'μήκων': 'μήκων',
-                            'ύδωρ': 'ύδατ', 'ους': 'ωτ', 'ρις': 'ριν'}
+                            'ους': 'ωτ', 'ρις': 'ριν', 'ις': 'ιν'}
 
 plur_tant_neut = ('Χριστούγεννα', 'χριστούγεννα', 'νιάτα', 'βαλκάνια', 'Ιωάννινα', 'Γιάννενα', 'Γιάννινα')

@@ -6,7 +6,7 @@ from modern_greek_inflexion_eee.exceptions import NotLegalVerbException
 from modern_greek_inflexion_eee.resources import greek_corpus
 from modern_greek_inflexion_eee.resources.typing import recognized_conjugation_type
 from modern_greek_inflexion_eee.resources.variables import *
-from modern_greek_inflexion_eee.resources.verb import ancient_oomai
+from modern_greek_inflexion_eee.resources.verb import ancient_oomai, not_ancient_oomai
 
 
 def recognize_passive_present_continuous_conjugation(verb: str) -> recognized_conjugation_type:
@@ -41,7 +41,7 @@ def recognize_passive_present_continuous_conjugation(verb: str) -> recognized_co
         conjugation_imp = IMPER_PASS_CONT_2A
         conjugation_part = PRESENT_PASSIVE_PART_2A
 
-    elif verb.endswith('ούμαι') and True in [verb.endswith(v) for v in ancient_oomai]:
+    elif verb.endswith('ούμαι') and not verb.endswith(not_ancient_oomai) and True in [verb.endswith(v) for v in ancient_oomai]:
         root = verb[:-5]
         conjugation_ind = CON2F_PASS
         conjugation_imp = IMPER_PASS_CONT_2SA

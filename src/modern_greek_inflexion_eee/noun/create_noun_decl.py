@@ -3,7 +3,7 @@ from modern_greek_accentuation_eee.resources import vowels
 from ..resources import greek_corpus
 from ..resources.typing import genders_declensions_type, genderBasicType
 from ..resources.variables import *
-from ..resources.noun import irregular_gen_sg, irregular_voc_sg, noun_grammar_lists
+from ..resources.noun import irregular_acc_sg, irregular_gen_pl, irregular_gen_sg, irregular_voc_sg, noun_grammar_lists
 
 
 def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[genderBasicType],
@@ -464,7 +464,9 @@ def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[g
                     elif nom_sg.endswith('ηρ'):
                         noun_all[gender][SG][VOC] = nom_sg[:-2] + 'ερ'
 
-                if gender == NEUT:
+                if not nom_pl:
+                    noun_all[gender][PL][GEN] = ''  # no plural: put_accent would leave a bare 'ων'
+                elif gender == NEUT:
                     noun_all[gender][PL][GEN] = put_accent(nom_pl[:-1] + 'ων', PENULTIMATE)
                     if not accent:
                         noun_all[gender][PL][GEN] = put_accent(nom_pl[:-1] + 'ων', ULTIMATE)
@@ -613,13 +615,9 @@ def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[g
             """
             irregularities
             """
-            if nom_sg == 'χρόνος':
-                noun_all[gender][PL][GEN] = 'χρόνων,χρονών,χρόνω,χρονώ'
-
-            # gen_sg
-            if nom_sg in irregular_gen_sg.keys():
-                noun_all[gender][SG][GEN] = irregular_gen_sg[nom_sg]
-            if nom_sg in irregular_voc_sg:
-                noun_all[gender][SG][VOC] = irregular_voc_sg[nom_sg]
+            for number, case, irregular in ((SG, GEN, irregular_gen_sg), (SG, VOC, irregular_voc_sg),
+                                            (SG, ACC, irregular_acc_sg), (PL, GEN, irregular_gen_pl)):
+                if nom_sg in irregular:
+                    noun_all[gender][number][case] = irregular[nom_sg]
 
     return noun_all

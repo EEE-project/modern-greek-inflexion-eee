@@ -23,14 +23,42 @@ from modern_greek_accentuation_eee.syllabify import count_syllables
 from modern_greek_accentuation_eee.augmentify import deaugment_past_form
 from modern_greek_inflexion_eee.resources.verb import para_detachable_never, para_detachable_only
 from modern_greek_inflexion_eee.resources import greek_corpus
-from modern_greek_inflexion_eee.resources.verb import irregular_passive_roots
+from modern_greek_inflexion_eee.resources.verb import irregular_passive_roots, listed_passive_types
 from modern_greek_inflexion_eee.resources.variables import ACTIVE, PASSIVE, MODAL, AORIST, PRESENT, PARATATIKOS, \
     CONJUNCTIVE, ACT_PRES_PARTICIPLE, ARCH_ACT_PRES_PARTICIPLE, PASSIVE_PERFECT_PARTICIPLE, ACTIVE_AORIST_PARTICIPLE, \
     PASSIVE_AORIST_PARTICIPLE, PASS_PRES_PARTICIPLE, PRES_CONJUGATION
 from modern_greek_inflexion_eee.exceptions import NotLegalVerbException, NotInGreekException
 
 
-def create_all_basic_forms(pres_form: str, para: bool = False) -> basic_forms_type:
+def takes_off_para(pres_form: str, para: bool) -> bool:
+    """Whether 'παρα' comes off as a free prefix, so that the rest is inflected on its own."""
+    return pres_form in para_detachable_only or (
+            para and pres_form.startswith('παρα') and pres_form not in para_detachable_never)
+
+
+def detach_prefixes(pres_form: str) -> list[tuple[list[str], str]]:
+    """
+    Detach the prefixes that do not change the inflection of the verb
+    :param pres_form: 1st person sg present
+    :return: for each prefix, the outermost first: [the prefix before a consonant, before a vowel], the verb without it
+    """
+    detached = []
+    # weak: very frequent verbs, mostly two syllables, have their own inflection or a possible internal augment
+    for prefixes, min_syll in ((prefixes_detachable, 2), (prefixes_detachable_weak, 3)):
+        for pref in prefixes:
+            if pres_form.startswith(pref):
+                without_prefix = remove_diaer(pres_form.replace(pref, ''))
+                num_syll = count_syllables(without_prefix, true_syllabification=False)
+                if without_prefix.endswith('αι'):
+                    num_syll -= 1
+                if num_syll >= min_syll and without_prefix in greek_corpus:
+                    detached.append(([pref, prefixes[pref]], without_prefix))
+                    pres_form = without_prefix
+
+    return detached
+
+
+def create_all_basic_forms(pres_form: str, para: bool = False, detach_impersonal: bool = False) -> basic_forms_type:
     """
     This function creates all basic verbal forms
     :param pres_form: 1st person sg present
@@ -44,6 +72,8 @@ def create_all_basic_forms(pres_form: str, para: bool = False) -> basic_forms_ty
     Modals are given in 3rd person, alternative formse are separated by coma,
     passive participles on menos are given only in masc separated by coma,
     other participles are given in basic forma (str "masc/fem/neut")
+
+    :param detach_impersonal: take the learned prefix off an impersonal citation too (used by this function itself)
     """
     if not greek_pattern.match(pres_form):
         raise NotInGreekException
@@ -58,6 +88,8 @@ def create_all_basic_forms(pres_form: str, para: bool = False) -> basic_forms_ty
             or pres_form not in greek_corpus:
         raise NotLegalVerbException
 
+    lemma = pres_form
+
     # prefixes
     """ 
     common logia verbs that create all the archaic forms also when prefixed 
@@ -69,14 +101,6 @@ def create_all_basic_forms(pres_form: str, para: bool = False) -> basic_forms_ty
                           'ίπταμαι', 'προσαρτώ', 'βιώ', 'επιμελούμαι', 'απολογούμαι', 'πυροδοτούμαι', 'επείγει',
                           'υφαίνω', 'υπάρχω']
 
-    """ 
-    special case for common verbs with modern "para" prefix, which can be confused with ancient "para" and cause
-    augmentation mistakes. These should be inflected also with 'alternative' flag to give different results
-    """
-    dimotik_detachable = [
-        'παραβλέπω', 'παραείμαι', 'παραβγαίνω', 'παρατρώω', 'παρατρώγω', 'παραμένω', 'παραλέω'
-    ]
-
     """
     there is a problem with prefix para, which can mean different things and so a verb prefixed with it can mean
     either "too much", and "from above". In the first instance it is fully detachable and a verb is conjugated
@@ -86,56 +110,38 @@ def create_all_basic_forms(pres_form: str, para: bool = False) -> basic_forms_ty
     """
 
     prefix = []
+    outer_prefixes = []  # detached before prefix, outermost first
 
     """
         verbs that conditionally can be detached from their prefixes, mostly of logia descend
     """
+
+    impersonal_detaches = False  # an impersonal citation of a verb that takes its prefix off (αποστέλλεται)
 
     for pref in prefixes_before_augment:
         if pres_form.startswith(pref):
 
             without_prefix = remove_diaer(pres_form.replace(pref, ''))
 
-            if without_prefix in archaic_detachable:
+            # εγκαθίσταται takes εγκαταστάθηκε; επαίρεται takes nothing from αίρομαι (ΛΚΝ: mostly the present stem)
+            impersonal = lemma != 'επαίρεται' and (
+                without_prefix == 'καθίσταται'
+                or without_prefix.endswith('εται') and without_prefix[:-4] + 'ομαι' in archaic_detachable)
+            impersonal_detaches |= impersonal
+            if without_prefix in archaic_detachable or impersonal and detach_impersonal:
                 prefix = [pref, prefixes_before_augment[pref]]
 
                 pres_form = without_prefix
 
-    if pres_form in para_detachable_only or (
-            para and pres_form.startswith('παρα') and pres_form not in para_detachable_never):
+    if takes_off_para(pres_form, para):
         prefix = ['παρα', 'παρα']
         pres_form = pres_form[4:]
 
     elif not prefix:
-        """
-        these prefixes, lika ξανα can be safely detached
-        """
-
-        for pref in prefixes_detachable:
-            if pres_form.startswith(pref):
-                without_prefix = remove_diaer(pres_form.replace(pref, ''))
-                num_syll = count_syllables(without_prefix, true_syllabification=False)
-                if without_prefix.endswith('αι'):
-                    num_syll -= 1
-                if num_syll > 1 and without_prefix in greek_corpus:
-                    prefix = [pref, prefixes_detachable[pref]]
-                    pres_form = without_prefix
-
-        """
-            by weak I mean situation where very frequent verbs, mostly two syllables, 
-            have their own inflection and cannot be detached or there is possibility of 
-            internal augment
-    
-        """
-        for pref in prefixes_detachable_weak:
-            if pres_form.startswith(pref):
-                without_prefix = remove_diaer(pres_form.replace(pref, ''))
-                num_syll = count_syllables(without_prefix, true_syllabification=False)
-                if without_prefix.endswith('αι'):
-                    num_syll -= 1
-                if (num_syll > 2 and without_prefix in greek_corpus) or pres_form in dimotik_detachable:
-                    prefix = [pref, prefixes_detachable_weak[pref]]
-                    pres_form = without_prefix
+        detached = detach_prefixes(pres_form)
+        if detached:
+            outer_prefixes = [outer for outer, _ in detached[:-1]]
+            prefix, pres_form = detached[-1]
 
     verb_temp = {}
 
@@ -366,7 +372,28 @@ def create_all_basic_forms(pres_form: str, para: bool = False) -> basic_forms_ty
         except KeyError:
             pass
 
+    if prefix and pres_form in ('καθιστώ', 'καθίσταμαι', 'καθίσταται') and prefix[0] not in prefixes_detachable:
+        # only the compounds have the passive -κατασταθ- (ΛΚΝ: εγκαταστάθηκα); καθιστώ itself has only κατέστη
+        modal = pres_form.endswith('ται')
+        for tense, form in ((CONJUNCTIVE, 'κατασταθεί' if modal else 'κατασταθώ'),
+                            (AORIST, 'καταστάθηκε' if modal else 'καταστάθηκα')):
+            verb_temp.setdefault(tense, {}).setdefault(PASSIVE, set()).add(prefix[0] + form)
+
     if pres_form == 'όψομαι':
         del verb_temp[PARATATIKOS]
+
+    for outer in reversed(outer_prefixes):
+        verb_temp = update_forms_with_prefix(verb_temp, outer)
+
+    if lemma in listed_passive_types:
+        verb_temp[PRESENT][PASSIVE], verb_temp[PARATATIKOS][PASSIVE] = map(set, listed_passive_types[lemma])
+
+    if impersonal_detaches and not detach_impersonal:
+        # it keeps its own forms and also gets the subjunctive and aorist of the verb without the prefix
+        detached = create_all_basic_forms(lemma, para, detach_impersonal=True)
+        for tense in (CONJUNCTIVE, AORIST):
+            for voice, forms in detached.get(tense, {}).items():
+                cell = verb_temp.setdefault(tense, {})
+                cell[voice] = cell.get(voice, set()) | forms
 
     return verb_temp

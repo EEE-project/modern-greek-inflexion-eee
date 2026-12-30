@@ -5,6 +5,12 @@ from modern_greek_inflexion_eee.resources.variables import MASC, NEUT, FEM, FEM_
     MASC_PL, FEM_PL
 
 
+def _paradigm(gender, singular, plural):
+    """Noun().all() for one gender from the nom, gen, acc and voc of each number; a comma separates two forms."""
+    return {gender: {number: {case: set(form.split(',')) for case, form in zip(('nom', 'gen', 'acc', 'voc'), forms)}
+                     for number, forms in (('sg', singular), ('pl', plural))}}
+
+
 class NounTests(TestCase):
 
     def test_noun_kalos(self):
@@ -1188,7 +1194,7 @@ class NounTests(TestCase):
     def test_noun_ous(self):
         self.assertDictEqual(
             Noun('ους').all(),
-            {'neut': {'pl': {'voc': {'ώτα'}, 'nom': {'ώτα'}, 'gen': {'ωτών'}, 'acc': {'ώτα'}},
+            {'neut': {'pl': {'voc': {'ώτα'}, 'nom': {'ώτα'}, 'gen': {'ώτων'}, 'acc': {'ώτα'}},
                       'sg': {'voc': {'ους'}, 'nom': {'ους'}, 'gen': {'ωτός'}, 'acc': {'ους'}}}}
         )
 
@@ -1374,3 +1380,84 @@ class NounTests(TestCase):
                             'voc': {'ξεχασιά'}}}}
 
         )
+
+    def test_hydor_is_neuter(self):
+        expected = _paradigm('neut', ('ύδωρ', 'ύδατος', 'ύδωρ', 'ύδωρ'), ('ύδατα', 'υδάτων', 'ύδατα', 'ύδατα'))
+        self.assertDictEqual(Noun('ύδωρ').all(), expected)
+        # the Ancient Greek spelling, as greek-knowledge-eee passes it
+        self.assertDictEqual(Noun('ὕδωρ').all(), expected)
+
+    def test_hepar_and_pyr_are_neuter(self):
+        for lemmas, nom_sg, gen_sg, nom_pl, gen_pl in ((('ήπαρ', 'ἧπαρ'), 'ήπαρ', 'ήπατος', 'ήπατα', 'ηπάτων'),
+                                                       (('πυρ', 'πῦρ'), 'πυρ', 'πυρός', 'πυρά', 'πυρών')):
+            expected = _paradigm('neut', (nom_sg, gen_sg, nom_sg, nom_sg), (nom_pl, gen_pl, nom_pl, nom_pl))
+            for lemma in lemmas:
+                self.assertDictEqual(Noun(lemma).all(), expected)
+
+    def test_learned_nouns_in_ar_and_or_are_neuter(self):
+        # ΛΚΝ and the Academy of Athens dictionary: το δέλεαρ, φρέαρ, στέαρ, έαρ, νέκταρ; el.wiktionary: το ήτορ
+        for lemma, gen_sg, nom_pl, gen_pl in (('δέλεαρ', 'δελέατος', 'δελέατα', 'δελεάτων'),
+                                              ('φρέαρ', 'φρέατος', 'φρέατα', 'φρεάτων'),
+                                              ('στέαρ', 'στέατος', '', ''),
+                                              ('έαρ', 'έαρος', '', ''),
+                                              ('νέκταρ', 'νέκταρος', '', ''),
+                                              ('ήτορ', 'ήτορος', '', '')):
+            expected = _paradigm('neut', (lemma, gen_sg, lemma, lemma), (nom_pl, gen_pl, nom_pl, nom_pl))
+            self.assertDictEqual(Noun(lemma).all(), expected)
+
+    def test_nous_and_plous_with_the_accent_decline_like_without_it(self):
+        # the Ancient Greek spellings νοῦς and πλοῦς arrive here as νούς and πλούς
+        for plain, spellings in (('νους', ('νούς', 'νοῦς')), ('πλους', ('πλούς', 'πλοῦς'))):
+            self.assertIn('masc', Noun(plain).all())
+            for spelling in spellings:
+                self.assertDictEqual(Noun(spelling).all(), Noun(plain).all())
+
+    def test_a_noun_of_one_syllable_takes_no_accent(self):
+        # the Ancient Greek spellings arrive with an accent; with it the engine took them for longer words
+        for lemma, gender, singular, plural in (
+                ('αἴξ', 'fem', ('αιξ', 'αιγός', 'αίγα', 'αιξ'), ('αίγες', 'αιγών', 'αίγες', 'αίγες')),
+                ('νύξ', 'fem', ('νυξ', 'νυκτός', 'νύκτα', 'νυξ'), ('νύκτες', 'νυκτών', 'νύκτες', 'νύκτες')),
+                ('πούς', 'masc', ('πους', 'ποδός', 'πόδα', 'πους'), ('πόδες', 'ποδών', 'πόδες', 'πόδες')),
+                # ΛΚΝ: η χείρα, χειρός, χείρες, χειρών; ο παις, παίδες, παίδων; η ναυς, νήες. LSJ: ἡ χείρ, ἡ χθών, Attic νεώς, νεῶν
+                ('χείρ', 'fem', ('χειρ', 'χειρός', 'χείρα', 'χειρ'), ('χείρες', 'χειρών', 'χείρες', 'χείρες')),
+                ('χθών', 'fem', ('χθων', 'χθονός', 'χθόνα', 'χθων'), ('χθόνες', 'χθονών', 'χθόνες', 'χθόνες')),
+                ('παῖς', 'masc', ('παις', 'παιδός', 'παίδα', 'παι'), ('παίδες', 'παίδων', 'παίδες', 'παίδες')),
+                ('ναῦς', 'fem', ('ναυς', 'νεώς', 'ναυν', 'ναυ'), ('νήες', 'νεών', 'νήες', 'νήες'))):
+            self.assertDictEqual(Noun(lemma).all(), _paradigm(gender, singular, plural))
+        # Ζεύς must reach the entry that the engine already has for Ζευς
+        self.assertDictEqual(Noun('Ζεύς').all(), Noun('Ζευς').all())
+        self.assertIn('Διός', Noun('Ζεύς').all()['masc']['sg']['gen'])
+
+    def test_forms_that_the_dictionaries_give(self):
+        # Horikov: ο, η βούς, βοός, βουν, βόες; ις, ινός. ΛΚΝ: ο ρους, του ρου; γη has no plural of its own
+        cow = (('βους', 'βοός', 'βουν', 'βου'), ('βόες', 'βοών', 'βόες', 'βόες'))
+        self.assertDictEqual(Noun('βοῦς').all(), {**_paradigm('masc', *cow), **_paradigm('fem', *cow)})
+        no_plural = ('', '', '', '')
+        for lemma, gender, singular in (('ρους', 'masc', ('ρους', 'ρου', 'ρου,ρουν', 'ρου')),
+                                        ('Ζευς', 'masc', ('Ζευς', 'Διός', 'Δία', 'Ζευ')),
+                                        ('Γή', 'fem', ('Γη', 'Γης', 'Γη', 'Γη'))):
+            self.assertDictEqual(Noun(lemma).all(), _paradigm(gender, singular, no_plural))
+        # ΛΚΝ: εθνικών γαιών; ους, γεν. ωτός, πληθ. ώτα, γεν. ώτων
+        for lemma, gender, gen_pl in (('γη', 'fem', 'γαιών'), ('γης', 'fem', 'γαιών'), ('ους', 'neut', 'ώτων'), ('ἴς', 'fem', 'ινών')):
+            self.assertEqual({gen_pl}, Noun(lemma).all()[gender]['pl']['gen'])
+        self.assertEqual({'ινός'}, Noun('ἴς').all()['fem']['sg']['gen'])
+
+    def test_a_word_with_synizesis_keeps_its_accent(self):
+        for lemma in ('γριά', 'τσάι', 'σόι'):
+            noun_all = Noun(lemma).all()
+            self.assertEqual({lemma}, set().union(*(numbers['sg']['nom'] for numbers in noun_all.values())))
+
+    def test_a_compound_keeps_the_accent_of_its_last_syllable(self):
+        # the prefix step looks up the rest of the word, here one syllable (γκόλ, φίλμ)
+        self.assertEqual({'αυτογκόλ'}, Noun('αυτογκόλ').all()['neut']['sg']['nom'])
+        self.assertEqual({'μικροφίλμ'}, Noun('μικροφίλμ').all()['neut']['pl']['gen'])
+
+    def test_a_call_leaves_the_irregular_noun_table_as_it_was(self):
+        # βους has two genders; βράχος has two plurals, and the second one adds a neuter to the gender list
+        Noun('βους', gender=MASC)
+        Noun('Βους', proper_name=True)
+        Noun('βράχος').all()
+        cows = Noun('βους').all()
+        self.assertEqual({FEM, MASC}, set(cows))
+        self.assertEqual({'βους'}, cows[MASC]['sg']['nom'])
+        self.assertEqual([MASC], Noun('βράχος').basic_forms['genders'])

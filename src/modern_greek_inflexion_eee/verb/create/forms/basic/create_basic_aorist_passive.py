@@ -20,6 +20,30 @@ def passive_aorist_exists(f_s: str) -> bool:
         return f_s in greek_corpus or th_p in greek_corpus
 
 
+def _has_root_st(pres_form: str) -> bool:
+    """The στ of ίσταμαι and καθιστώ is the root itself, not the spoken -σθ-."""
+    return 'ίστα' in pres_form or 'ΐστα' in pres_form or pres_form.endswith('ιστώ')
+
+
+def _takes_learned_past(stem: str, pres_form: str) -> bool:
+    """Whether a past in -η(ν) is built: not on the spoken -χτ-, -φτ-, -στ- (the στ of a root is not spoken)."""
+    if pres_form.endswith(('έχω', 'έχομαι', 'έχεται')):  # προσήχθη belongs to προσάγω
+        return False
+    if stem.endswith('στ'):
+        return _has_root_st(pres_form)
+    return not stem.endswith(('χτ', 'φτ'))
+
+
+def _root_only(stem: str, pres_form: str) -> bool:
+    """A bare root in -στ- (ίσταμαι, σταίνω) or -ταγ- keeps its -ηκα only when the word list has it."""
+    return stem.endswith('ταγ') or stem.endswith('στ') and (_has_root_st(pres_form) or 'σταίν' in pres_form)
+
+
+def _in_word_list(past: str) -> bool:
+    """Whether the word list has a past in -ηκα, in the 1st or the 3rd singular."""
+    return past in greek_corpus or past[:-1] + 'ε' in greek_corpus
+
+
 def create_basic_aorist_passive(pres_form: str,
                                 passive_root: str,
                                 modal: bool = False) -> set[str]:
@@ -40,13 +64,12 @@ def create_basic_aorist_passive(pres_form: str,
             pass_aor_form = put_accent_on_the_antepenultimate(stem + 'ηκε', False)
             passive_aor_forms.append(pass_aor_form)
 
-            archaic_passive_aorist = add_augment(put_accent_on_the_penultimate(stem + 'η'))
-            archaic_passive_aorist = [put_accent_on_the_penultimate(a) for a in archaic_passive_aorist]
-            passive_aor_forms.extend(archaic_passive_aorist)
+            if _takes_learned_past(stem, pres_form):
+                archaic_passive_aorist = add_augment(put_accent_on_the_penultimate(stem + 'η'))
+                archaic_passive_aorist = [put_accent_on_the_penultimate(a) for a in archaic_passive_aorist]
+                passive_aor_forms.extend(archaic_passive_aorist)
 
-            passive_aor_forms = [a for a in passive_aor_forms if a in greek_corpus]
-
-            return set(passive_aor_forms)
+        return {a for a in passive_aor_forms if a in greek_corpus}
 
     else:
 
@@ -57,7 +80,10 @@ def create_basic_aorist_passive(pres_form: str,
                 prefix = pres_form[:-length_ir_verb]
                 ir_aorists = irregular_passive_aorists[ir_verb]
                 for ir_a in ir_aorists.split(','):
-                    passive_aor_forms.append(prefix + ir_a)
+                    composed = prefix + ir_a
+                    # passive_aorist_exists() lets every -ηκα pass: χαίρομαι ends like αίρομαι, but χάρθηκα is no word
+                    if not composed.endswith('ηκα') or _in_word_list(composed):
+                        passive_aor_forms.append(composed)
 
         # passive_aor_forms = [a for a in passive_aor_forms if aorist_exists(a)]
 
@@ -65,11 +91,13 @@ def create_basic_aorist_passive(pres_form: str,
             pass_aor_form = stem + 'ηκα'
 
             # passive_aor_forms.append(put_accent_on_the_antepenultimate(pass_aor_form))
-            passive_aor_forms.append(put_accent_on_the_antepenultimate(pass_aor_form, true_syllabification=False))
-            if pass_aor_form.endswith('ιδωθηκα'):
+            past = put_accent_on_the_antepenultimate(pass_aor_form, true_syllabification=False)
+            if not _root_only(stem, pres_form) or _in_word_list(past):
+                passive_aor_forms.append(past)
+            if pres_form.endswith(('βλέπω', 'βλέπομαι')):  # only βλέπω writes ειδώθηκα beside ιδώθηκα
                 passive_aor_forms.append(put_accent_on_the_antepenultimate(pass_aor_form.replace('ιδωθηκα', 'ειδωθηκα')))
             # archaic passive on purpose 3rd person, because it's more popular and so more probable that exists in corpus
-            if not pres_form.endswith('έχομαι') and not pres_form.endswith('έχω'):
+            if _takes_learned_past(stem, pres_form):
                 archaic_passive_aor = add_augment(put_accent_on_the_penultimate(stem + 'η'))
                 archaic_passive_aor = [put_accent_on_the_penultimate(a) for a in archaic_passive_aor]
 

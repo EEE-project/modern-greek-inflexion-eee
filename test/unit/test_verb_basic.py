@@ -335,7 +335,7 @@ class VerbTestBasic(TestCase):
              'conjunctive': {'passive': {'καυχηθώ'}},
              'modal': False,
              'pres_conjugation': 'con2ak_pass',
-             'paratatikos': {'passive': {'καυχιόμουν'}},
+             'paratatikos': {'passive': {'καυχόμουν', 'καυχιόμουν'}},
              'passive_perfect_participle': {'καυχημένος/καυχημένη/καυχημένο'},
              'present': {'passive': {'καυχώμαι', 'καυχιέμαι'}}}
 
@@ -1181,7 +1181,7 @@ class VerbTestBasic(TestCase):
             basic_verb('καθιστώ'),
             {'act_pres_participle': {'καθιστώντας'},
              'aorist': {'active': {'κατάστησα', 'κατέστησα'},
-                        'passive': {'κατέστη', 'κατάστηκα'}},
+                        'passive': {'κατέστη'}},
              'conjunctive': {'active': {'καταστήσω'}, 'passive': {'καταστώ'}},
              'modal': False,
              'paratatikos': {'active': {'καθιστούσα'}, 'passive': {'καθιστάμην'}},
@@ -1260,7 +1260,7 @@ class VerbTestBasic(TestCase):
              'aorist': {'active': {'κυβέρνησα'}, 'passive': {'κυβερνήθηκα'}},
              'pres_conjugation': 'con2a_act',
              'paratatikos': {'active': {'κυβέρναγα', 'κυβερνούσα'},
-                             'passive': {'κυβερνιόμουν', 'κυβερνούμουν'}},
+                             'passive': {'κυβερνόμουν', 'κυβερνιόμουν', 'κυβερνούμουν'}},
              'act_pres_participle': {'κυβερνώντας'},
              'arch_act_pres_participle': {'κυβερνών/κυβερνούσα/κυβερνών'},
              'pass_pres_participle': {'κυβερνούμενος/κυβερνούμενη/κυβερνούμενο',
@@ -1298,7 +1298,7 @@ class VerbTestBasic(TestCase):
              'conjunctive': {'active': {'σπαταλήσω'}, 'passive': {'σπαταληθώ'}},
              'aorist': {'active': {'σπατάλησα'}, 'passive': {'σπαταλήθηκα'}},
              'pres_conjugation': 'con2a_act',
-             'paratatikos': {'active': {'σπαταλούσα', 'σπατάλαγα'}, 'passive': {'σπαταλιόμουν'}},
+             'paratatikos': {'active': {'σπαταλούσα', 'σπατάλαγα'}, 'passive': {'σπαταλόμουν', 'σπαταλιόμουν'}},
              'act_pres_participle': {'σπαταλώντας'},
              'passive_perfect_participle': {'σπαταλημένος/σπαταλημένη/σπαταλημένο'},
              'modal': False}
@@ -2042,12 +2042,12 @@ class VerbTestBasic(TestCase):
         self.assertDictEqual(
             basic_verb('αντικαθιστώ'),
             {'present': {'active': {'αντικαθιστώ'}, 'passive': {'αντικαθίσταμαι'}},
-             'conjunctive': {'active': {'αντικαταστήσω'}, 'passive': {'αντικαταστώ'}},
+             'conjunctive': {'active': {'αντικαταστήσω'}, 'passive': {'αντικαταστώ', 'αντικατασταθώ'}},
 
              'passive_aorist_participle': {'αντικαταστάς/αντικαταστάσα/αντικαταστάν'},
              'pres_conjugation': 'con2ak_act',
 
-             'aorist': {'active': {'αντικατέστησα'}, 'passive': {'αντικατέστη', 'αντικατάστηκα'}},
+             'aorist': {'active': {'αντικατέστησα'}, 'passive': {'αντικατέστη', 'αντικαταστάθηκα'}},
              'paratatikos': {'active': {'αντικαθιστούσα'}, 'passive': {'αντικαθιστάμην'}},
              'act_pres_participle': {'αντικαθιστώντας'},
              'pass_pres_participle': {'αντικαθιστάμενος/αντικαθιστάμενη/αντικαθιστάμενο'},

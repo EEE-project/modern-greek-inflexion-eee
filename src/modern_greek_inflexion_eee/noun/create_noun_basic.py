@@ -1,4 +1,5 @@
 from __future__ import annotations
+from copy import deepcopy
 from modern_greek_accentuation_eee.accentuation import where_is_accent, put_accent_on_the_penultimate, \
     put_accent_on_the_antepenultimate, put_accent_on_the_ultimate, count_syllables, remove_all_diacritics, \
     put_accent, remove_diaer
@@ -77,7 +78,7 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
     prefixes = prefixes_detachable.keys()
 
     if noun in irregular_nouns.keys():
-        noun_temp = irregular_nouns[noun]
+        noun_temp = deepcopy(irregular_nouns[noun])  # later steps write into it, the gender list too
 
     # on 'os'
 
