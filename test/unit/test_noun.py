@@ -1374,3 +1374,18 @@ class NounTests(TestCase):
                             'voc': {'ξεχασιά'}}}}
 
         )
+
+    def test_hydor_is_neuter(self):
+        expected = {'neut': {'pl': {'acc': {'ύδατα'}, 'gen': {'υδάτων'}, 'nom': {'ύδατα'}, 'voc': {'ύδατα'}},
+                             'sg': {'acc': {'ύδωρ'}, 'gen': {'ύδατος'}, 'nom': {'ύδωρ'}, 'voc': {'ύδωρ'}}}}
+        self.assertDictEqual(Noun('ύδωρ').all(), expected)
+        # the Ancient Greek spelling, as greek-knowledge-eee passes it
+        self.assertDictEqual(Noun('ὕδωρ').all(), expected)
+
+    def test_hepar_and_pyr_are_neuter(self):
+        for lemmas, nom_sg, gen_sg, nom_pl, gen_pl in ((('ήπαρ', 'ἧπαρ'), 'ήπαρ', 'ήπατος', 'ήπατα', 'ηπάτων'),
+                                                       (('πυρ', 'πῦρ'), 'πυρ', 'πυρός', 'πυρά', 'πυρών')):
+            expected = {'neut': {'pl': {'acc': {nom_pl}, 'gen': {gen_pl}, 'nom': {nom_pl}, 'voc': {nom_pl}},
+                                 'sg': {'acc': {nom_sg}, 'gen': {gen_sg}, 'nom': {nom_sg}, 'voc': {nom_sg}}}}
+            for lemma in lemmas:
+                self.assertDictEqual(Noun(lemma).all(), expected)
