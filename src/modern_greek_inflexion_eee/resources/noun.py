@@ -38,6 +38,7 @@ irregular_nouns = {'σέβας': {NOM_SG: 'σέβας', NOM_PL: 'σέβη', GEN_
                    'στάχυ': {NOM_SG: 'στάχυ', NOM_PL: 'στάχυα', GEN_SG: 'σταχυού', GENDERS: [NEUT]},
                    'δίχτυ': {NOM_SG: 'δίχτυ', NOM_PL: 'δίχτυα', GEN_SG: 'διχτυού', GENDERS: [NEUT]},
                    'δάκρυ': {NOM_SG: 'δάκρυ', NOM_PL: 'δάκρυα', GEN_SG: 'δακρύου', GENDERS: [NEUT]},
+                   'ύδωρ': {NOM_SG: 'ύδωρ', NOM_PL: 'ύδατα', GEN_SG: 'ύδατος', GENDERS: [NEUT]},
                    'άλως': {NOM_SG: 'άλως', NOM_PL: '', GEN_SG: 'άλω', GENDERS: [FEM]},
                    'πρωί': {NOM_SG: 'πρωί', NOM_PL: 'πρωινά', GEN_SG: 'πρωινού', GENDERS: [NEUT]},
                    'βράχος': {NOM_SG: 'βράχος', NOM_PL: 'βράχοι,βράχια', GEN_SG: 'βράχου', GENDERS: [MASC]},
