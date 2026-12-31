@@ -3,7 +3,7 @@ from modern_greek_accentuation_eee.resources import vowels
 from ..resources import greek_corpus
 from ..resources.typing import genders_declensions_type, genderBasicType
 from ..resources.variables import *
-from ..resources.noun import irregular_acc_sg, irregular_gen_pl, irregular_gen_sg, irregular_voc_sg, noun_grammar_lists
+from ..resources.noun import irregular_acc_pl, irregular_acc_sg, irregular_gen_pl, irregular_gen_sg, irregular_voc_sg, noun_grammar_lists
 
 
 def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[genderBasicType],
@@ -267,7 +267,7 @@ def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[g
                 noun_all[gender][PL][GEN] = ','.join(g_pl)
                 noun_all[gender][PL][ACC] = ','.join(acc_pl)
 
-            elif nom_sg.endswith('ις') and gender in [FEM, MASC]:
+            elif nom_sg.endswith('ις') and gender in [FEM, MASC] and (accent or nom_sg != nom_pl):
 
                 #  ancient Greek 3rd declension
                 acc_n = nom_sg[:-1] + 'ν'
@@ -285,7 +285,8 @@ def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[g
                     else:
                         noun_all[gender][PL][GEN] = put_accent(nom_pl[:-2] + 'ων', PENULTIMATE)
 
-                noun_all[gender][SG][VOC] = nom_sg[:-1]
+                # one syllable with a stem in ν keeps the nominative: ὦ ῥίς
+                noun_all[gender][SG][VOC] = nom_sg if not accent and gen_sg.endswith('νός') else nom_sg[:-1]
 
             elif nom_sg[-1:] in ['α', 'ά', 'ή', 'η'] and gen_sg[-1:] == 'ς' and gender != NEUT:
 
@@ -459,9 +460,10 @@ def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[g
                         # it means a single syllable noun
                         noun_all[gender][SG][ACC] = put_accent(gen_sg[:-2] + 'α', PENULTIMATE)
 
-                    if nom_sg.endswith('ωρ'):
+                    # one syllable keeps the nominative (ὦ θήρ); a longer word shortens the vowel (ὦ ῥῆτορ)
+                    if accent and nom_sg.endswith('ωρ'):
                         noun_all[gender][SG][VOC] = nom_sg[:-2] + 'ορ'
-                    elif nom_sg.endswith('ηρ'):
+                    elif accent and nom_sg.endswith('ηρ'):
                         noun_all[gender][SG][VOC] = nom_sg[:-2] + 'ερ'
 
                 if not nom_pl:
@@ -616,7 +618,8 @@ def create_all_noun_forms(nom_sg: str, gen_sg: str, nom_pl: str, genders: list[g
             irregularities
             """
             for number, case, irregular in ((SG, GEN, irregular_gen_sg), (SG, VOC, irregular_voc_sg),
-                                            (SG, ACC, irregular_acc_sg), (PL, GEN, irregular_gen_pl)):
+                                            (SG, ACC, irregular_acc_sg), (PL, GEN, irregular_gen_pl),
+                                            (PL, ACC, irregular_acc_pl)):
                 if nom_sg in irregular:
                     noun_all[gender][number][case] = irregular[nom_sg]
 

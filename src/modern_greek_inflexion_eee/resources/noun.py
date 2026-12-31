@@ -19,7 +19,7 @@ nouns_masc_fem = pickle.load(open(n_nouns_masc_fem, 'rb'))
 
 aklita_gender = {'μαδιάμ': FEM, 'μωάμεθ': MASC, 'μάνατζερ': MASC, 'σερ': MASC, 'σεφ': MASC,
                  'ντετέκτιβ': MASC, 'ντεντέκτιβ': MASC, 'ρεπόρτερ': MASC, 'πλαζ': FEM,
-                 'σεζόν': FEM, 'σπεσιαλιτέ': FEM, 'ρεσεψιόν': FEM, 'κεμπάπ': NEUT}
+                 'σεζόν': FEM, 'σπεσιαλιτέ': FEM, 'ρεσεψιόν': FEM, 'κεμπάπ': NEUT, 'φλας': NEUT}
 
 irregular_nouns = {'σέβας': {NOM_SG: 'σέβας', NOM_PL: 'σέβη', GEN_SG: '', GENDERS: [NEUT]},
                    'σέλας': {NOM_SG: 'σέλας', NOM_PL: 'σέλατα,σέλαα', GEN_SG: 'σέλατος,σέλαος', GENDERS: [NEUT]},
@@ -73,17 +73,41 @@ irregular_nouns = {'σέβας': {NOM_SG: 'σέβας', NOM_PL: 'σέβη', GEN_
                    'Ζευς': {NOM_SG: 'Ζευς', NOM_PL: '', GEN_SG: 'Διός', GENDERS: [MASC]},
                    'μις': {NOM_SG: 'μις', NOM_PL: 'μις', GEN_SG: 'μις', GENDERS: [MASC]},
                    'συς': {NOM_SG: 'συς', NOM_PL: 'σύες', GEN_SG: 'συός', GENDERS: [MASC]},
+                   # one syllable: Smyth 304-305 ὤν, ὄντος and the participles like it
+                   'δρων': {NOM_SG: 'δρων', NOM_PL: 'δρώντες', GEN_SG: 'δρώντος', GENDERS: [MASC]},
+                   'ων': {NOM_SG: 'ων', NOM_PL: 'όντες', GEN_SG: 'όντος', GENDERS: [MASC]},
+                   # ΛΚΝ, LSJ: η δρυς, δρυός; a capital Κλείς is the same noun as κλείς
+                   'δρυς': {NOM_SG: 'δρυς', NOM_PL: 'δρύες', GEN_SG: 'δρυός', GENDERS: [FEM]},
+                   'Κλεις': {NOM_SG: 'Κλεις', NOM_PL: 'Κλείδες', GEN_SG: 'Κλειδός', GENDERS: [FEM]},
+                   'Δρυς': {NOM_SG: 'Δρυς', NOM_PL: 'Δρύες', GEN_SG: 'Δρυός', GENDERS: [FEM]},
+                   # LSJ: these keep their own stem; ΛΚΝ: το δις
+                   'φωρ': {NOM_SG: 'φωρ', NOM_PL: 'φώρες', GEN_SG: 'φωρός', GENDERS: [MASC]},
+                   'σκωψ': {NOM_SG: 'σκωψ', NOM_PL: 'σκώπες', GEN_SG: 'σκωπός', GENDERS: [MASC]},
+                   'κλωψ': {NOM_SG: 'κλωψ', NOM_PL: 'κλώπες', GEN_SG: 'κλωπός', GENDERS: [MASC]},
+                   'κτεις': {NOM_SG: 'κτεις', NOM_PL: 'κτένες', GEN_SG: 'κτενός', GENDERS: [MASC]},
+                   'δαις': {NOM_SG: 'δαις', NOM_PL: 'δαίτες', GEN_SG: 'δαιτός', GENDERS: [FEM]},
+                   'θις': {NOM_SG: 'θις', NOM_PL: 'θίνες', GEN_SG: 'θινός', GENDERS: [MASC, FEM]},
+                   'Κηρ': {NOM_SG: 'Κηρ', NOM_PL: 'Κήρες', GEN_SG: 'Κηρός', GENDERS: [FEM]},
+                   'Τρως': {NOM_SG: 'Τρως', NOM_PL: 'Τρώες', GEN_SG: 'Τρωός', GENDERS: [MASC]},
+                   'δις': {NOM_SG: 'δις', NOM_PL: 'δις', GEN_SG: 'δις', GENDERS: [NEUT]},
 
                    }
 
-irregular_gen_sg = {'πατέρας': 'πατρός,πατέρα', 'πατήρ': 'πατρός', 'γάλα': 'γάλατος,γάλακτος'}
+# LSJ: ἡ; the other nouns in -υς are masculine unless the caller says otherwise
+feminine_ys = {'ισχύς', 'οσφύς', 'ιλύς', 'πληθύς', 'νηδύς', 'οφρύς', 'αχλύς', 'πίτυς', 'ερινύς',
+               'χέλυς', 'γένυς', 'κλιτύς', 'κλειτύς'}
 
-irregular_voc_sg = {'πατέρας': 'πάτερ,πατέρα', 'πατήρ': 'πάτερ', 'γυνή': 'γύναι'}
+irregular_gen_sg = {'πατέρας': 'πατρός,πατέρα', 'κύων': 'κυνός', 'πατήρ': 'πατρός', 'γάλα': 'γάλατος,γάλακτος',
+                    'μυς': 'μυός,μυ', 'Μυς': 'Μυός,Μυ'}  # Academy of Athens: του μυ, learned μυός
 
-irregular_acc_sg = {'ναυς': 'ναυν', 'βους': 'βουν', 'Ζευς': 'Δία'}
-irregular_gen_pl = {'ναυς': 'νεών', 'γη': 'γαιών', 'γης': 'γαιών', 'Γης': 'Γαιών', 'ους': 'ώτων', 'χρόνος': 'χρόνων,χρονών,χρόνω,χρονώ'}
+irregular_voc_sg = {'πατέρας': 'πάτερ,πατέρα', 'πατήρ': 'πάτερ', 'γυνή': 'γύναι', 'Τρως': 'Τρως'}
 
-irregular_3rd_decl_roots = {'απτέρυξ': 'απτέρυγ', 'κύων': 'κυν', 'είρων': 'είρων', 'ινδικτιών': 'ινδικτιών',
+irregular_acc_sg = {'ναυς': 'ναυν', 'βους': 'βουν', 'Ζευς': 'Δία', 'Τρως': 'Τρώα'}
+# ΛΚΝ: τους ιχθύς, τους μυς, τις δρυς
+irregular_acc_pl = {word: word for word in ('ιχθύς', 'Ιχθύς', 'μυς', 'δρυς', 'Μυς', 'Δρυς')}
+irregular_gen_pl = {'Τρως': 'Τρώων', 'κύων': 'κυνών', 'ναυς': 'νεών', 'γη': 'γαιών', 'γης': 'γαιών', 'Γης': 'Γαιών', 'ους': 'ώτων', 'δρων': 'δρώντων', 'ων': 'όντων', 'χρόνος': 'χρόνων,χρονών,χρόνω,χρονώ'}
+
+irregular_3rd_decl_roots = {'απτέρυξ': 'απτέρυγ', 'κύων': 'κύν', 'είρων': 'είρων', 'ινδικτιών': 'ινδικτιών',
                             'πατήρ': 'πατέρ', 'δρυς': 'δρυ', 'ισχύς': 'ισχύ', "οξύ": "οξέ", 'μήκων': 'μήκων',
                             'ους': 'ωτ', 'ρις': 'ριν', 'ις': 'ιν'}
 

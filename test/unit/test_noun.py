@@ -1,6 +1,7 @@
 from unittest import TestCase
 
 from modern_greek_inflexion_eee import Noun
+from modern_greek_accentuation_eee.accentuation import count_syllables, remove_all_diacritics, where_is_accent
 from modern_greek_inflexion_eee.resources.variables import MASC, NEUT, FEM, FEM_SG, NEUT_SG, NEUT_PL, MASC_FEM, \
     MASC_PL, FEM_PL
 
@@ -9,6 +10,11 @@ def _paradigm(gender, singular, plural):
     """Noun().all() for one gender from the nom, gen, acc and voc of each number; a comma separates two forms."""
     return {gender: {number: {case: set(form.split(',')) for case, form in zip(('nom', 'gen', 'acc', 'voc'), forms)}
                      for number, forms in (('sg', singular), ('pl', plural))}}
+
+
+def _all_forms(paradigm):
+    """Every form of every cell of a Noun().all() result, the empty ones too."""
+    return {form for numbers in paradigm.values() for cases in numbers.values() for forms in cases.values() for form in forms}
 
 
 class NounTests(TestCase):
@@ -226,6 +232,7 @@ class NounTests(TestCase):
         )
 
     def test_noun_ris(self):
+        # Smyth 259: ὦ ῥίς
         self.assertDictEqual(
             Noun('ρις').all(),
             {'fem': {'pl': {'acc': {'ρίνες'},
@@ -235,7 +242,7 @@ class NounTests(TestCase):
                      'sg': {'acc': {'ρίνα'},
                             'gen': {'ρινός'},
                             'nom': {'ρις'},
-                            'voc': {'ρι'}}}}
+                            'voc': {'ρις'}}}}
 
         )
 
@@ -1337,7 +1344,7 @@ class NounTests(TestCase):
     def test_ixthus(self):
         self.assertDictEqual(
             Noun('ιχθύς').all(),
-            {'masc': {'pl': {'acc': {'ιχθύες'},
+            {'masc': {'pl': {'acc': {'ιχθύς'},
                              'gen': {'ιχθύων'},
                              'nom': {'ιχθύες'},
                              'voc': {'ιχθύες'}},
@@ -1461,3 +1468,126 @@ class NounTests(TestCase):
         self.assertEqual({FEM, MASC}, set(cows))
         self.assertEqual({'βους'}, cows[MASC]['sg']['nom'])
         self.assertEqual([MASC], Noun('βράχος').basic_forms['genders'])
+
+    def test_a_noun_of_one_syllable_without_a_known_stem_stays_as_it_is(self):
+        # not of the πόλις type: 2.2.2 left the accented spelling alone
+        for lemma, plain in (('δίς', 'δις'), ('τίς', 'τις'), ('μις', 'μις')):
+            noun_all = Noun(lemma).all()
+            self.assertEqual({plain}, _all_forms(noun_all), lemma)
+        self.assertEqual({'neut'}, set(Noun('δίς').all()))  # ΛΚΝ: το δις
+        Noun('Λωψ').all()  # the word list has Λοπός: a stem in -οπ was found, then no gender, then ValueError
+
+    def test_vocative_of_one_syllable_in_r_or_n_is_the_nominative(self):
+        # Smyth 249 and 259: ὦ θήρ, ὦ ῥίς, but the bare stem in a longer word (ὦ ῥῆτορ)
+        self.assertDictEqual(Noun('θήρ').all(),
+                             _paradigm('masc', ('θηρ', 'θηρός', 'θήρα', 'θηρ'), ('θήρες', 'θηρών', 'θήρες', 'θήρες')))
+        self.assertDictEqual(Noun('ῥίς').all(),
+                             _paradigm('fem', ('ρις', 'ρινός', 'ρίνα', 'ρις'), ('ρίνες', 'ρινών', 'ρίνες', 'ρίνες')))
+        for lemma, gender, vocative in (('ἴς', 'fem', 'ις'), ('ρήτωρ', 'masc', 'ρήτορ')):
+            self.assertEqual({vocative}, Noun(lemma).all()[gender]['sg']['voc'], lemma)
+
+    def test_stems_of_nouns_of_one_syllable(self):
+        # LSJ: ἡ κλείς, κλειδός; Smyth 248: a stem in ιδ drops the δ in the vocative; Smyth 304-305: a participle of one syllable keeps the accent on the stem (ὄντος, ὄντων)
+        for spellings, gender, singular, plural in (
+                (('κλείς', 'κλεις'), 'fem', ('κλεις', 'κλειδός', 'κλείδα', 'κλει'), ('κλείδες', 'κλειδών', 'κλείδες', 'κλείδες')),
+                (('δρῶν', 'δρων'), 'masc', ('δρων', 'δρώντος', 'δρώντα', 'δρων'), ('δρώντες', 'δρώντων', 'δρώντες', 'δρώντες')),
+                (('ὤν', 'ων'), 'masc', ('ων', 'όντος', 'όντα', 'ων'), ('όντες', 'όντων', 'όντες', 'όντες')),
+                (('Κλείς', 'Κλεις'), 'fem', ('Κλεις', 'Κλειδός', 'Κλείδα', 'Κλει'), ('Κλείδες', 'Κλειδών', 'Κλείδες', 'Κλείδες'))):
+            for lemma in spellings:
+                self.assertDictEqual(Noun(lemma).all(), _paradigm(gender, singular, plural))
+
+    def test_a_neuter_participle_of_one_syllable_has_the_plural_in_a(self):
+        # τὸ δρῶν, τὰ δρῶντα: the table row is for the masculine
+        for lemma, singular, plural in (('δρῶν', ('δρων', 'δρώντος'), ('δρώντα', 'δρώντων')), ('ων', ('ων', 'όντος'), ('όντα', 'όντων'))):
+            nom, gen = singular
+            self.assertDictEqual(Noun(lemma, gender=NEUT).all(), _paradigm('neut', (nom, gen, nom, nom), (plural[0], plural[1], plural[0], plural[0])))
+
+    def test_the_muscle_and_the_oak_decline_as_the_dictionary_says(self):
+        # ΛΚΝ: μυς ο, μυός, μύες, μυών, αιτ. μυς; Academy of Athens: gen. μυ, learned μυός; LSJ: acc. sg. μῦν; δρυς η, δρυός, δρυ, δρύες, δρυών, αιτ. δρυς
+        for spellings, gender, singular, plural in (
+                (('μῦς', 'μυς'), 'masc', ('μυς', 'μυός,μυ', 'μυ,μυν', 'μυ'), ('μύες', 'μυών', 'μυς', 'μύες')),
+                (('δρῦς', 'δρυς'), 'fem', ('δρυς', 'δρυός', 'δρυ', 'δρυ'), ('δρύες', 'δρυών', 'δρυς', 'δρύες')),
+                (('Μυς',), 'masc', ('Μυς', 'Μυός,Μυ', 'Μυ', 'Μυ'), ('Μύες', 'Μυών', 'Μυς', 'Μύες')),
+                (('Δρυς',), 'fem', ('Δρυς', 'Δρυός', 'Δρυ', 'Δρυ'), ('Δρύες', 'Δρυών', 'Δρυς', 'Δρύες'))):
+            for lemma in spellings:
+                self.assertDictEqual(Noun(lemma).all(), _paradigm(gender, singular, plural))
+
+    def test_a_noun_of_one_syllable_of_the_third_declension(self):
+        # LSJ: φώρ φωρός, σκώψ σκωπός, κλώψ κλωπός, κτείς κτενός (ὁ), δαίς δαιτός, Κήρ Κηρός (ἡ), Τρώς Τρωός, Τρώων (ὁ); Smyth 249a: a stem in ιτ drops the τ in the vocative
+        for lemma, gender, singular, plural in (
+                ('φώρ', 'masc', ('φωρ', 'φωρός', 'φώρα', 'φωρ'), ('φώρες', 'φωρών', 'φώρες', 'φώρες')),
+                ('σκώψ', 'masc', ('σκωψ', 'σκωπός', 'σκώπα', 'σκωψ'), ('σκώπες', 'σκωπών', 'σκώπες', 'σκώπες')),
+                ('κλώψ', 'masc', ('κλωψ', 'κλωπός', 'κλώπα', 'κλωψ'), ('κλώπες', 'κλωπών', 'κλώπες', 'κλώπες')),
+                ('κτείς', 'masc', ('κτεις', 'κτενός', 'κτένα', 'κτεις'), ('κτένες', 'κτενών', 'κτένες', 'κτένες')),
+                ('δαίς', 'fem', ('δαις', 'δαιτός', 'δαίτα', 'δαι'), ('δαίτες', 'δαιτών', 'δαίτες', 'δαίτες')),
+                ('Κήρ', 'fem', ('Κηρ', 'Κηρός', 'Κήρα', 'Κηρ'), ('Κήρες', 'Κηρών', 'Κήρες', 'Κήρες')),
+                ('Τρώς', 'masc', ('Τρως', 'Τρωός', 'Τρώα', 'Τρως'), ('Τρώες', 'Τρώων', 'Τρώες', 'Τρώες'))):
+            for spelling in (lemma, remove_all_diacritics(lemma)):
+                self.assertDictEqual(Noun(spelling).all(), _paradigm(gender, singular, plural), spelling)
+        forms = ('θις', 'θινός', 'θίνα', 'θις'), ('θίνες', 'θινών', 'θίνες', 'θίνες')
+        for spelling in ('θίς', 'θις'):  # LSJ: ὁ and ἡ
+            self.assertDictEqual(Noun(spelling).all(), {**_paradigm('masc', *forms), **_paradigm('fem', *forms)}, spelling)
+
+    def test_the_capital_fish_has_the_learned_accusative_plural_too(self):
+        # ΛΚΝ and Academy of Athens: τους ιχθύς; the lowercase word is in test_ixthus
+        self.assertDictEqual(Noun('Ιχθύς').all(), _paradigm('masc', ('Ιχθύς', 'Ιχθύος', 'Ιχθύ', 'Ιχθύ'), ('Ιχθύες', 'Ιχθύων', 'Ιχθύς', 'Ιχθύες')))
+
+    def test_a_noun_in_ys_that_the_dictionary_gives_as_feminine(self):
+        # LSJ: ἡ ἰσχύς, ὀσφῦς, ἰλύς, πληθύς, νηδύς, ὀφρῦς, ἀχλύς, πίτυς, Ἐρινύς, χέλυς, γένυς, κλειτύς; Academy of Athens: η ισχύς, οσφύς, ιλύς, οφρύς
+        for lemma in ('ισχύς', 'οσφύς', 'ιλύς', 'πληθύς', 'νηδύς', 'οφρύς', 'αχλύς', 'πίτυς', 'Ερινύς', 'ερινύς', 'χέλυς', 'γένυς', 'κλιτύς', 'κλειτύς', 'Ισχύς', 'Οσφύς'):
+            self.assertEqual({'fem'}, set(Noun(lemma).all()), lemma)
+        self.assertDictEqual(Noun('ισχύς').all(), _paradigm('fem', ('ισχύς', 'ισχύος', 'ισχύ', 'ισχύ'), ('ισχύες', 'ισχύων', 'ισχύες', 'ισχύες')))
+        self.assertEqual({'masc'}, set(Noun('ιχθύς').all()))
+        self.assertEqual({'masc'}, set(Noun('ισχύς', gender=MASC).all()))  # an explicit gender still wins
+
+    def test_a_noun_of_one_syllable_takes_no_type_of_a_longer_word(self):
+        # no -εως, no neuter in -ους, no plural-only form and no guessed neuter in -υ
+        for lemma, form in (('Φές', 'Φες'), ('Ζές', 'Ζες'), ('ύ', 'υ')):
+            paradigm = Noun(lemma).all()
+            self.assertEqual(_all_forms(paradigm) - {''}, {form}, lemma)
+        for lemma in ('σή', 'τση'):
+            feminine = Noun(lemma).all()['fem']
+            self.assertEqual(feminine['sg']['gen'], {lemma.replace('ή', 'η') + 'ς'}, lemma)
+            self.assertEqual(feminine['pl']['nom'], {lemma.replace('ή', 'η')[:-1] + 'ες'}, lemma)
+        for lemma in ('νες', 'Φες'):  # an explicit neuter must not bring the -ους type back
+            self.assertDictEqual(Noun(lemma, gender=NEUT).all(), Noun(lemma).all(), lemma)
+
+    def test_the_accent_rule_holds_in_every_form_of_a_noun_of_one_syllable(self):
+        # one syllable takes no accent, a longer form takes one
+        for lemma in ('μάς', 'γκρά', 'θής', 'Λύς', 'πρών', 'ζεύς'):
+            for form in _all_forms(Noun(lemma).all()) - {''}:
+                if count_syllables(form, true_syllabification=False) == 1:
+                    self.assertEqual(remove_all_diacritics(form), form, lemma)
+                else:
+                    self.assertIsNotNone(where_is_accent(form, true_syllabification=False), f'{lemma}: {form}')
+
+    def test_a_capital_accented_vowel_before_a_vowel_keeps_its_accent(self):
+        # two syllables as typed; the accent library counts one when the first letter is a capital
+        self.assertDictEqual(Noun('Όη').all(), _paradigm('fem', ('Όη', 'Όης', 'Όη', 'Όη'), ('Οές', 'Οών', 'Οές', 'Οές')))
+        self.assertDictEqual(Noun('Άικ').all(), _paradigm('neut', ('Άικ',) * 4, ('Άικ',) * 4))
+
+    def test_a_capital_letter_does_not_change_the_number_of_syllables(self):
+        # the accent library counts Άις as one syllable and άις as two; 2.2.2 declines both alike
+        for lemma in ('Άις', 'Όις'):
+            for gender in (None, MASC, FEM, NEUT):
+                small = Noun(lemma.lower(), gender=gender).all()
+                capital = {g: {n: {c: {f.capitalize() for f in forms} for c, forms in cases.items()} for n, cases in numbers.items()}
+                           for g, numbers in small.items()}
+                self.assertDictEqual(Noun(lemma, gender=gender).all(), capital, f'{lemma} {gender}')
+
+    def test_flas_is_indeclinable(self):
+        # ΛΚΝ: φλας το (άκλ.)
+        for lemma in ('φλας', 'Φλας'):
+            self.assertDictEqual(Noun(lemma).all(), _paradigm('neut', (lemma,) * 4, (lemma,) * 4), lemma)
+
+    def test_kyon_has_the_accents_of_the_dictionary(self):
+        # ΛΚΝ: κύων ο, γεν. κυνός, αιτ. κύνα, πληθ. κύνες, γεν. κυνών
+        self.assertDictEqual(Noun('κύων').all(), _paradigm('masc', ('κύων', 'κυνός', 'κύνα', 'κύων'), ('κύνες', 'κυνών', 'κύνες', 'κύνες')))
+
+    def test_polytonic_basic_forms_give_monotonic_forms(self):
+        # 2.2.2 gave ἄνθρωπος beside ανθρώπων in one table
+        basic = {'nom_sg': 'ἄνθρωπος', 'gen_sg': 'ἀνθρώπου', 'nom_pl': 'ἄνθρωποι', 'genders': [MASC]}
+        paradigm = Noun('ἄνθρωπος', basic_forms=basic).all()
+        self.assertEqual({'άνθρωπος'}, paradigm[MASC]['sg']['nom'])
+        self.assertEqual({'ανθρώπων'}, paradigm[MASC]['pl']['gen'])
+        self.assertEqual([], [form for form in _all_forms(paradigm) if any('\u1f00' <= char <= '\u1fff' for char in form)])

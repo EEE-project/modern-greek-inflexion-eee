@@ -5,7 +5,7 @@ from modern_greek_accentuation_eee.accentuation import where_is_accent, put_acce
     put_accent, remove_diaer
 from modern_greek_accentuation_eee.resources import vowels, PENULTIMATE, ANTEPENULTIMATE, ULTIMATE
 
-from .helpers import capitalize_basic_forms
+from .helpers import capitalize_basic_forms, written_syllables
 from ..resources import greek_pattern
 from ..resources.noun import irregular_nouns, aklita_gender, plur_tant_neut, irregular_3rd_decl_roots
 from ..resources.prefixes import prefixes_detachable
@@ -13,7 +13,7 @@ from ..resources.typing import genderType, noun_basic_forms
 from ..resources.variables import *
 from ..resources import greek_corpus
 
-from ..resources.noun import noun_grammar_lists, nouns_masc_fem
+from ..resources.noun import feminine_ys, noun_grammar_lists, nouns_masc_fem
 
 from ..exceptions import NotInGreekException
 from modern_greek_accentuation_eee.accentuation import convert_to_monotonic
@@ -71,7 +71,8 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
         gender = NEUT
         only_sg = True
 
-    number_of_syllables = count_syllables(noun, true_syllabification=False)
+    number_of_syllables = count_syllables(noun, true_syllabification=False)  # a capital Άις counts as one; older branches rely on it
+    one_syllable = written_syllables(noun) == 1
     accent = where_is_accent(noun, true_syllabification=False)
     ultimate_accent = accent == ULTIMATE
 
@@ -79,6 +80,8 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
 
     if noun in irregular_nouns.keys():
         noun_temp = deepcopy(irregular_nouns[noun])  # later steps write into it, the gender list too
+        if gender == NEUT and noun in ('δρων', 'ων'):
+            noun_temp[NOM_PL] = noun_temp[GEN_SG][:-2] + 'α'  # these two rows are masculine; neuter δρῶντα, ὄντα
 
     # on 'os'
 
@@ -318,7 +321,7 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
                     nom_pl = nom_pl_alt
             noun_temp[NOM_PL] = nom_pl
 
-        elif put_accent(noun[:-2] + 'ους', accent) in greek_corpus or (gender == NEUT and not aklito):
+        elif (put_accent(noun[:-2] + 'ους', accent) in greek_corpus or (gender == NEUT and not aklito)) and not one_syllable:
             noun_temp[GEN_SG] = put_accent(noun[:-2] + 'ους', accent)
             noun_temp[NOM_PL] = put_accent(noun[:-2] + 'η', accent)
             noun_temp[GENDERS] = [NEUT]
@@ -326,7 +329,7 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
         elif (put_accent(noun[:-2] + 'ων', accent) in greek_corpus or
               put_accent(noun[:-2] + 'ών', ULTIMATE) in greek_corpus or
               put_accent(noun[:-2] + 'ων', accent).lower() in greek_corpus or
-              noun in ['προάλλες', 'πρόποδες']):
+              noun in ['προάλλες', 'πρόποδες']) and not one_syllable:
 
             noun_temp[GENDERS] = [FEM]
             if noun in ['πρόποδες', 'χοιράδες']:
@@ -448,7 +451,7 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
             noun_temp[GEN_SG] = 'Διός,Δίος'
             noun_temp[NOM_PL] = ''
 
-    elif noun.endswith('εις'):
+    elif noun.endswith('εις') and not one_syllable:
         # pluralia tantum eis ewn
         noun_temp[GENDERS] = [FEM]
         noun_temp[NOM_PL] = noun
@@ -494,14 +497,18 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
 
         pl_eis = put_accent_on_the_penultimate(noun[:-2] + 'εις')
         pl_es = noun[:-1] + 'ες'
-        if pl_eis in greek_corpus:
+        if not one_syllable and pl_eis in greek_corpus:  # μῦς is μυός, not μεως
             noun_temp[GEN_SG] = put_accent_on_the_antepenultimate(noun[:-2] + 'εως')
             noun_temp[NOM_PL] = pl_eis
         else:
             noun_temp[NOM_PL] = pl_es
             noun_temp[GEN_SG] = noun[:-1] + 'ος'
+            if one_syllable:
+                # written syllables: in speech υε and υο are one, and Λυες then got no accent
+                noun_temp[NOM_PL] = put_accent_on_the_penultimate(pl_es, true_syllabification=False)
+                noun_temp[GEN_SG] = put_accent_on_the_ultimate(noun[:-1] + 'ος')
         if not gender:
-            gender = MASC
+            gender = FEM if noun.lower() in feminine_ys else MASC
     elif noun[-1] in ['α', 'η', 'ά', 'ή']:
         # feminina
         noun_temp[GENDERS] = [FEM]
@@ -564,7 +571,7 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
             noun_temp[GEN_SG] = ''
             noun_temp[GENDERS] = [NEUT]
 
-        if noun in noun_grammar_lists[FEMININA_H_EIS] or noun[-2:] in ['ση', 'ξη', 'ψη']:
+        if noun in noun_grammar_lists[FEMININA_H_EIS] or (noun[-2:] in ['ση', 'ξη', 'ψη'] and not one_syllable):
             """
             it has to be if not elif, because it can be earlier falsly recognized as a correct form on es,
             because of some aorist in sec person sg
@@ -690,7 +697,8 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
                 """
                 gender = FEM
         elif noun.endswith('ωψ'):
-            stems.append(noun[:-2] + 'οπ')
+            if not one_syllable:  # no gender is guessed here: Λωψ got a stem and then had no gender
+                stems.append(noun[:-2] + 'οπ')
         elif noun[-1] == 'ψ':
 
             stems.append(noun[:-1] + 'π')
@@ -804,7 +812,7 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
                     noun_temp[NOM_PL] = third_declesion_thema + 'ες'
 
         # probably the best guess is still third declension
-        elif noun.endswith('ις'):
+        elif noun.endswith('ις') and not one_syllable:  # no noun of one syllable is of the πόλις type
             gen_form_ews = noun[:-2] + 'εως'
             plural_form_eis = put_accent_on_the_penultimate(noun[:-2] + 'εις', true_syllabification=False)
             # if gen_form_ews in greek_corpus or plural_form_eis in greek_corpus:
@@ -829,6 +837,9 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
             "especially for names, which can be lacking from greek corpus"
             noun_temp[NOM_PL] = noun + 'ες'
             noun_temp[GEN_SG] = noun + 'ος'
+            if one_syllable:
+                noun_temp[NOM_PL] = put_accent_on_the_penultimate(noun + 'ες')
+                noun_temp[GEN_SG] = put_accent_on_the_ultimate(noun + 'ος')
 
         else:
 
@@ -874,7 +885,7 @@ def create_all_basic_forms(noun: str, aklito: bool | str = False, gender: gender
                 noun_temp[GEN_SG] = noun + 'ς'
             else:
                 noun_temp[GEN_SG] = noun
-        elif noun[-1] == 'υ':
+        elif noun[-1] == 'υ' and not one_syllable:  # one syllable has no type to guess
             gen_1 = noun + 'ου'
             gen_1b = put_accent_on_the_penultimate(gen_1)
             gen_2 = noun + 'ος'

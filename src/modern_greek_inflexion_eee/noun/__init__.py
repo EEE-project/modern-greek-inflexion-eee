@@ -3,7 +3,7 @@ from __future__ import annotations
 from .create_noun_basic import create_all_basic_forms
 from .create_noun_decl import create_all_noun_forms
 from modern_greek_inflexion_eee.verb.helpers import merging_all_dictionaries
-from .helpers import noun_to_monotonic
+from .helpers import forms_to_monotonic, noun_to_monotonic
 from ..resources.typing import genderType, noun_basic_forms, genders_declensions_type
 
 
@@ -46,5 +46,5 @@ class Noun:
         """
 
         res = create_all_noun_forms(**self.basic_forms, proper_name=self.proper_name)
-        return merging_all_dictionaries(res)
+        return forms_to_monotonic(merging_all_dictionaries(res))
 
